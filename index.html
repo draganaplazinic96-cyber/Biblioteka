@@ -731,6 +731,38 @@ button { font: inherit; color: inherit; }
 }
 .toast button:hover { color: #b02a2a; }
 
+/* ============ Čestitka i konfete ============ */
+.cestitka-zavesa { z-index: 85; }
+.cestitka-zavesa[hidden] { display: none; }
+.cestitka {
+  position: relative; width: min(560px, 100%); max-height: calc(100vh - 40px); overflow-y: auto;
+  padding: 34px 40px 30px; text-align: center; color: var(--ink); border-radius: 3px;
+  background: radial-gradient(ellipse at 50% 0%, #f8efd6 0%, #ead9b0 68%, #d6be8b 100%);
+  box-shadow: 0 30px 80px rgba(0,0,0,.8), inset 0 0 0 8px #ead9b0, inset 0 0 0 10px var(--gold-lo), inset 0 0 0 13px #ead9b0, inset 0 0 0 14px var(--gold-lo);
+  animation: kartica .4s ease-out 1;
+}
+.c-glava { margin: 4px 0 6px; font-family: var(--f-title); font-size: 14px; letter-spacing: .5em; padding-left: .5em; color: var(--wine); font-weight: 600; }
+.cestitka .razdelnik { width: 200px; height: 16px; }
+.c-autor { margin: 16px 0 0; font-family: var(--f-title); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.c-naslov { margin: 4px 0 0; font-size: 25px; font-weight: 700; line-height: 1.2; }
+.c-poruka { margin: 18px 0 0; font-size: 22px; font-style: italic; font-weight: 500; line-height: 1.4; }
+.c-polica { margin: 16px 0 0; font-size: 15px; color: var(--ink-soft); }
+.c-akcije { margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.c-akcije button {
+  padding: 8px 22px 7px; font-family: var(--f-title); font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+  color: #f4e4b4; background: #5b1f1f; border: 1px solid #2a0c0c; border-radius: 2px; cursor: pointer;
+}
+.c-akcije button.sporedno { background: transparent; color: var(--ink-soft); border-color: var(--gold-lo); }
+#konfete { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 95; pointer-events: none; }
+
+/* ============ Pokloni ============ */
+.knjiga .poklon { position: absolute; left: 33px; top: 50%; transform: translateY(-50%); z-index: 3; font-style: normal; font-size: 18px; line-height: 1; color: var(--gold-hi); text-shadow: 0 1px 0 #000; }
+.kartica .polje[hidden] { display: none; }
+.c-poklon { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin-top: 18px; }
+.c-poklon span { font-family: var(--f-title); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.c-poklon input { width: 230px; max-width: 60%; padding: 3px 2px 4px; font-family: var(--f-text); font-size: 20px; font-weight: 600; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid rgba(70,45,20,.55); outline: none; }
+.c-poklon input:focus { border-bottom-color: var(--wine); }
+
 /* ============ Manji ekrani ============ */
 @media (max-width: 960px) {
   .nav { gap: 16px; padding: 0 14px; }
@@ -749,6 +781,7 @@ button { font: inherit; color: inherit; }
   .polica { padding: 0 18px 28px; }
   .polica .slot:nth-child(n) { --dx: 0px; --kw: 100%; }
   .knjiga { padding: 5px 16px 4px; }
+  .knjiga .poklon { left: 5px; font-size: 13px; }
   .knjiga::before { display: none; }
   .knjiga .n { font-size: 17px; }
   .nav .dodaj-nav { display: none; }
@@ -818,7 +851,7 @@ button { font: inherit; color: inherit; }
       <ol class="lista" id="spisak-lista"></ol>
       <p class="prazno" id="spisak-prazno" hidden>Na spisku nema knjiga.</p>
       <div class="rezerva">
-        <span>Rezervna kopija: oznake „kupila“ i dopisane knjige</span>
+        <span>Rezervna kopija: oznake „kupila“, pokloni i dopisane knjige</span>
         <button type="button" id="izvoz">Sačuvaj</button>
         <button type="button" id="uvoz">Učitaj</button>
         <input type="file" id="uvoz-fajl" accept=".json,application/json" hidden>
@@ -836,6 +869,7 @@ button { font: inherit; color: inherit; }
     <h3 class="k-naslov" id="kartica-naslov"></h3>
     <p class="k-zanr" id="kartica-zanr"></p>
     <p class="k-status" id="kartica-status"></p>
+    <label class="polje" id="kartica-poklon-red"><span>Poklon od</span><input id="kartica-poklon" type="text" maxlength="60" placeholder="ako je poklon, upiši od koga" spellcheck="false"></label>
     <div class="k-akcije" id="kartica-akcije"></div>
     <span class="rupa" aria-hidden="true"></span>
   </div>
@@ -849,6 +883,7 @@ button { font: inherit; color: inherit; }
     <label class="polje"><span>Autor</span><input id="dodaj-autor" type="text" list="autori" placeholder="npr. Isak Asimov" spellcheck="false"></label>
     <label class="polje"><span>Naslov</span><input id="dodaj-naslov" type="text" placeholder="obavezno" spellcheck="false"></label>
     <label class="polje"><span>Žanr</span><select id="dodaj-zanr"></select></label>
+    <label class="polje"><span>Poklon od</span><input id="dodaj-poklon" type="text" maxlength="60" placeholder="nije obavezno" spellcheck="false"></label>
     <p class="greska" id="dodaj-greska" hidden></p>
     <div class="k-akcije">
       <button type="submit">Dodaj na policu</button>
@@ -857,6 +892,24 @@ button { font: inherit; color: inherit; }
     <span class="rupa" aria-hidden="true"></span>
   </form>
   <datalist id="autori"></datalist>
+</div>
+
+<!-- Čestitka posle kupovine -->
+<div class="zavesa cestitka-zavesa" id="cestitka-zavesa" hidden>
+  <div class="cestitka" role="dialog" aria-modal="true" aria-labelledby="c-naslov">
+    <p class="c-glava">EX LIBRIS</p>
+    <svg class="razdelnik tamni" viewBox="0 0 320 24" aria-hidden="true"><use href="#razdelnik"/></svg>
+    <p class="c-autor" id="c-autor"></p>
+    <h3 class="c-naslov" id="c-naslov"></h3>
+    <p class="c-poruka" id="c-poruka"></p>
+    <label class="c-poklon"><span>Poklon od</span><input id="c-poklon" type="text" maxlength="60" placeholder="ako je poklon" spellcheck="false"></label>
+    <p class="c-polica" id="c-polica"></p>
+    <div class="c-akcije">
+      <button type="button" id="c-zatvori">Zatvori</button>
+      <button type="button" class="sporedno" id="c-pogledaj">Pogledaj na polici</button>
+      <button type="button" class="sporedno" id="c-ponisti">Poništi</button>
+    </div>
+  </div>
 </div>
 
 <a class="gore" id="gore" href="#sadrzaj" aria-label="Nazad na sadržaj">↑ Sadržaj</a>
@@ -888,6 +941,190 @@ button { font: inherit; color: inherit; }
 <script>
 window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"],[2,"Svetska književnost i klasici"],[3,"Domaća i regionalna književnost i poezija"],[4,"Stripovi i grafičke novele"],[5,"Filozofija"],[6,"Političke nauke, sociologija i pravo"],[7,"Mediji, novinarstvo i komunikologija"],[8,"Istorija, geopolitika i društvo"],[9,"Mitologija, religija i ezoterija"],[10,"Ekonomija, menadžment, marketing i programiranje"],[11,"Popularna nauka, psihologija, umetnost i priručnici"],[12,"Knjige na stranim jezicima"]],"police":[["frenk-herbert-dina","Frenk Herbert","Dina",1],["frenk-herbert-mesija-dine","Frenk Herbert","Mesija Dine",1],["frenk-herbert-deca-dine","Frenk Herbert","Deca Dine",1],["frenk-herbert-bozanski-car-dine","Frenk Herbert","Božanski car Dine",1],["frenk-herbert-jeretici-dine","Frenk Herbert","Jeretici Dine",1],["frenk-herbert-kapitol-dina","Frenk Herbert","Kapitol: Dina",1],["brajan-herbert-i-kevin-dz-anderson-lovci-dine","Brajan Herbert i Kevin Dž. Anderson","Lovci Dine",1],["filip-k-dik-tamno-skeniranje","Filip K. Dik","Tamno skeniranje",1],["filip-k-dik-tri-stigme-palmera-eldrica","Filip K. Dik","Tri stigme Palmera Eldriča",1],["filip-k-dik-prodor-bozanskog","Filip K. Dik","Prodor božanskog",1],["filip-k-dik-covek-u-visokom-dvorcu","Filip K. Dik","Čovek u visokom dvorcu",1],["filip-k-dik-da-li-androidi-sanjaju-elektronske-ovce","Filip K. Dik","Da li androidi sanjaju elektronske ovce",1],["filip-k-dik-tecite-suze-moje-rece-policajac","Filip K. Dik","Tecite suze moje reče policajac",1],["filip-k-dik-valis","Filip K. Dik","Valis",1],["filip-k-dik-ubik","Filip K. Dik","Ubik",1],["filip-k-dik-povratak-timotija-arcera","Filip K. Dik","Povratak Timotija Arčera",1],["dz-r-r-tolkin-gospodar-prstenova-druzina-prstena","Dž. R. R. Tolkin","Gospodar prstenova: Družina prstena",1],["dz-r-r-tolkin-gospodar-prstenova-dve-kule","Dž. R. R. Tolkin","Gospodar prstenova: Dve kule",1],["dz-r-r-tolkin-gospodar-prstenova-povratak-kralja","Dž. R. R. Tolkin","Gospodar prstenova: Povratak kralja",1],["dz-r-r-tolkin-deca-hurinova","Dž. R. R. Tolkin","Deca Hurinova",1],["dz-r-r-tolkin-silmarilion","Dž. R. R. Tolkin","Silmarilion",1],["dzordz-r-r-martin-igra-prestola","Džordž R. R. Martin","Igra prestola",1],["dzordz-r-r-martin-sudar-kraljeva","Džordž R. R. Martin","Sudar kraljeva",1],["dzordz-r-r-martin-oluja-maceva-deo-prvi-celik-i-sneg","Džordž R. R. Martin","Oluja mačeva (deo prvi: Čelik i sneg)",1],["dzordz-r-r-martin-vatra-i-krv","Džordž R. R. Martin","Vatra i krv",1],["dzordz-r-r-martin-svet-leda-i-vatre-sa-eliom-m-garsijom-mladim-i-lindom-antonson","Džordž R. R. Martin","Svet leda i vatre (sa Eliom M. Garsijom Mlađim i Lindom Antonson)",1],["stiven-king-uporiste","Stiven King","Uporište",1],["stiven-king-zamka-za-snove","Stiven King","Zamka za snove",1],["stiven-king-to","Stiven King","To",1],["stiven-king-vetar-kroz-kljucaonicu","Stiven King","Vetar kroz ključaonicu",1],["stiven-king-revolveras-mracna-kula-i","Stiven King","Revolveraš (Mračna kula I)",1],["stiven-king-tri-tarot-karte-mracna-kula-ii","Stiven King","Tri tarot karte (Mračna kula II)",1],["stiven-king-pustare-mracna-kula-iii","Stiven King","Pustare (Mračna kula III)",1],["stiven-king-carobnjak-i-staklo-mracna-kula-iv","Stiven King","Čarobnjak i staklo (Mračna kula IV)",1],["stiven-king-vukovi-kale-mracna-kula-v","Stiven King","Vukovi Kale (Mračna kula V)",1],["stiven-king-suzanina-pesma-mracna-kula-vi","Stiven King","Suzanina pesma (Mračna kula VI)",1],["stiven-king-mracna-kula-mracna-kula-vii","Stiven King","Mračna kula (Mračna kula VII)",1],["stiven-king-mizeri","Stiven King","Mizeri",1],["stiven-king-mrtva-zona","Stiven King","Mrtva zona",1],["stiven-king-kraj-bdenja","Stiven King","Kraj bdenja",1],["stiven-king-gospodin-mercedes","Stiven King","Gospodin Mercedes",1],["nil-gejmen-americki-bogovi","Nil Gejmen","Američki bogovi",1],["nil-gejmen-nordijska-mitologija","Nil Gejmen","Nordijska mitologija",1],["nil-gejmen-od-i-ledeni-divovi","Nil Gejmen","Od i ledeni divovi",1],["nil-gejmen-uspavana-i-vreteno","Nil Gejmen","Uspavana i vreteno",1],["dzordz-orvel-1984-zivotinjska-farma","Džordž Orvel","1984 / Životinjska farma",1],["dzordz-orvel-kataloniji-u-cast","Džordž Orvel","Kataloniji u čast",1],["dzordz-orvel-burmanski-dani","Džordž Orvel","Burmanski dani",1],["dzordz-orvel-niko-i-nista-u-parizu-i-londonu","Džordž Orvel","Niko i ništa u Parizu i Londonu",1],["dzordz-orvel-u-utrobi-kita","Džordž Orvel","U utrobi kita",1],["dzordz-orvel-put-za-vigan","Džordž Orvel","Put za Vigan",1],["oldos-haksli-vrli-novi-svet","Oldos Haksli","Vrli novi svet",1],["oldos-haksli-ponovo-u-vrlom-novom-svetu","Oldos Haksli","Ponovo u Vrlom novom svetu",1],["entoni-bardzis-paklena-pomorandza","Entoni Bardžis","Paklena pomorandža",1],["entoni-bardzis-1985","Entoni Bardžis","1985",1],["jevgenij-zamjatin-mi","Jevgenij Zamjatin","Mi",1],["artur-c-klark-2001-odiseja-u-svemiru","Artur Č. Klark","2001: Odiseja u svemiru",1],["vilijem-gibson-neuromant","Vilijem Gibson","Neuromant",1],["stanislav-lem-solaris","Stanislav Lem","Solaris",1],["rej-bredberi-farenhajt-451","Rej Bredberi","Farenhajt 451",1],["margaret-atvud-sluskinjina-prica","Margaret Atvud","Sluškinjina priča",1],["dzef-vandermer-born","Džef Vandermer","Born",1],["dzejms-frej-i-nils-dzonson-selton-pravila-igre","Džejms Frej i Nils Džonson-Šelton","Pravila igre",1],["milos-petkovic-perunov-hronicar","Miloš Petković","Perunov hroničar",1],["milos-petkovic-perunov-hronicar-rog-slovenskih-bogova","Miloš Petković","Perunov hroničar: Rog slovenskih bogova",1],["milos-petkovic-perunov-hronicar-sapat-davolje-varosi","Miloš Petković","Perunov hroničar: Šapat Đavolje varoši",1],["aleksandar-stamenkovic-jezergrad","Aleksandar Stamenković","Jezergrad",1],["aleksandar-stamenkovic-svaroznici","Aleksandar Stamenković","Svarožnici",1],["alber-kami-pobunjeni-covek","Alber Kami","Pobunjeni čovek",2],["alber-kami-kuga","Alber Kami","Kuga",2],["alber-kami-mit-o-sizifu","Alber Kami","Mit o Sizifu",2],["alber-kami-srecna-smrt","Alber Kami","Srećna smrt",2],["alber-kami-stranac","Alber Kami","Stranac",2],["alber-kami-pad","Alber Kami","Pad",2],["alber-kami-izgnanstvo-i-kraljevstvo","Alber Kami","Izgnanstvo i kraljevstvo",2],["f-m-dostojevski-zapisi-iz-podzemlja","F. M. Dostojevski","Zapisi iz podzemlja",2],["f-m-dostojevski-zapisi-iz-podzemlja-zapisi-iz-mrtvog-doma","F. M. Dostojevski","Zapisi iz podzemlja / Zapisi iz mrtvog doma",2],["vilijam-sekspir-romeo-i-julija","Vilijam Šekspir","Romeo i Julija",2],["vilijam-sekspir-velike-tragedije","Vilijam Šekspir","Velike tragedije",2],["eshil-sofokle-euripid-grcke-tragedije","Eshil, Sofokle, Euripid","Grčke tragedije",2],["dante-aligijeri-pakao","Dante Aligijeri","Pakao",2],["anton-pavlovic-cehov-ujka-vanja","Anton Pavlovič Čehov","Ujka Vanja",2],["molijer-tartif","Molijer","Tartif",2],["oskar-vajld-slika-dorijana-greja","Oskar Vajld","Slika Dorijana Greja",2],["mihail-bulgakov-majstor-i-margarita","Mihail Bulgakov","Majstor i Margarita",2],["franc-kafka-proces","Franc Kafka","Proces",2],["dzon-stajnbek-istocno-od-raja","Džon Stajnbek","Istočno od raja",2],["dzek-london-gvozdena-peta","Džek London","Gvozdena peta",2],["antoan-de-sent-egziperi-mali-princ","Antoan de Sent Egziperi","Mali princ",2],["luis-kerol-alisa-u-zemlji-cuda-sa-druge-strane-ogledala","Luis Kerol","Alisa u zemlji čuda / Sa druge strane ogledala",2],["dalton-trambo-dzoni-je-krenuo-u-rat","Dalton Trambo","Džoni je krenuo u rat",2],["andre-zid-put-u-kongo","Andre Žid","Put u Kongo",2],["cak-palahnjuk-borilacki-klub","Čak Palahnjuk","Borilački klub",2],["sju-taunzend-tajni-dnevnik-adrijana-mola","Sju Taunzend","Tajni dnevnik Adrijana Mola",2],["katrin-kleman-martin-i-hana","Katrin Kleman","Martin i Hana",2],["gilgames","","Gilgameš",2],["grupa-autora-klasicne-horor-price","Grupa autora","Klasične horor priče",2],["grupa-autora-klasicne-kratke-price","Grupa autora","Klasične kratke priče",2],["borislav-pekic-hodocasce-arsenija-njegovana","Borislav Pekić","Hodočašće Arsenija Njegovana",3],["borislav-pekic-besnilo","Borislav Pekić","Besnilo",3],["borislav-pekic-atlantida","Borislav Pekić","Atlantida",3],["borislav-pekic-1999","Borislav Pekić","1999",3],["borislav-pekic-vreme-i-novo-vreme","Borislav Pekić","Vreme i novo vreme",3],["milorad-pavic-drugo-telo-vestacki-mladez","Milorad Pavić","Drugo telo / Veštački mladež",3],["milorad-pavic-predeo-slikan-cajem","Milorad Pavić","Predeo slikan čajem",3],["novica-tadic-ostavstina-2-toma","Novica Tadić","Ostavština (2 toma)",3],["novica-tadic-sabrane-pesme-3-toma","Novica Tadić","Sabrane pesme (3 toma)",3],["novica-tadic-izabrane-pesme","Novica Tadić","Izabrane pesme",3],["petar-ii-petrovic-njegos-odabrana-dela","Petar II Petrović Njegoš","Odabrana dela",3],["vuk-karadzic-srpske-junacke-pesme","Vuk Karadžić","Srpske junačke pesme",3],["branislav-nusic-komedije","Branislav Nušić","Komedije",3],["mesa-selimovic-tvrdava","Meša Selimović","Tvrđava",3],["branko-miljkovic-pesme","Branko Miljković","Pesme",3],["branimir-scepanovic-usta-puna-zemlje","Branimir Šćepanović","Usta puna zemlje",3],["dobrica-cosic-bajka","Dobrica Ćosić","Bajka",3],["dragisa-vasic-izabrana-dela","Dragiša Vasić","Izabrana dela",3],["dejan-stojiljkovic-zvezda-nad-prazninom","Dejan Stojiljković","Zvezda nad prazninom",3],["igor-marojevic-sve-za-lepotu","Igor Marojević","Sve za lepotu",3],["laura-barna-pad-klavira","Laura Barna","Pad klavira",3],["sonja-kamenkovic-gola","Sonja Kamenković","Gola",3],["igor-ivosev-krila","Igor Ivošev","Krila",3],["milos-simic-zasto","Miloš Simić","Zašto",3],["robert-perisic-podrucje-bez-signala-izdanje-lom","Robert Perišić","Područje bez signala (izdanje LOM)",3],["vasa-pavkovic-slike-i-smisao","Vasa Pavković","Slike i smisao",3],["vojislav-p-nikcevic-mladi-njegos","Vojislav P. Nikčević","Mladi Njegoš",3],["zbornik-knjizevnog-stvaralastva-mladih-srbije-i-dijaspore","","Zbornik književnog stvaralaštva mladih Srbije i dijaspore",3],["jovan-ducic-moji-saputnici","Jovan Dučić","Moji saputnici",3],["o-knjizevnosti","","O književnosti",3],["nil-gejmen-sendmen-preludijumi-i-nokturna","Nil Gejmen","Sendmen: Preludijumi i nokturna",4],["nil-gejmen-americki-bogovi-senke-1","Nil Gejmen","Američki bogovi: Senke (1)",4],["nil-gejmen-americki-bogovi-majka-me-rodila-2","Nil Gejmen","Američki bogovi: Majka me rodila (2)",4],["alan-mur-i-dejvid-lojd-v-kao-vendeta","Alan Mur i Dejvid Lojd","V kao vendeta",4],["setet-ivanovic-gorski-vijenac-u-stripu","Šetet-Ivanović","Gorski vijenac u stripu",4],["platon-drzava","Platon","Država",5],["platon-odbrana-sokratova","Platon","Odbrana Sokratova",5],["platon-protagora","Platon","Protagora",5],["platon-gozba-ili-o-ljubavi","Platon","Gozba ili O ljubavi",5],["aristotel-nikomahova-etika","Aristotel","Nikomahova etika",5],["diogen-laertije-zivot-i-misljenja-istaknutih-filozofa","Diogen Laertije","Život i mišljenja istaknutih filozofa",5],["lukijan-odabrani-razgovori","Lukijan","Odabrani razgovori",5],["imanuel-kant-kritika-cistoga-uma","Imanuel Kant","Kritika čistoga uma",5],["imanuel-kant-zasnivanje-metafizike-morala","Imanuel Kant","Zasnivanje metafizike morala",5],["imanuel-kant-logika","Imanuel Kant","Logika",5],["fridrih-nice-tako-je-govorio-zaratustra","Fridrih Niče","Tako je govorio Zaratustra",5],["fridrih-nice-volja-za-moc","Fridrih Niče","Volja za moć",5],["fridrih-nice-vesela-nauka","Fridrih Niče","Vesela nauka",5],["fridrih-nice-rodenje-tragedije","Fridrih Niče","Rođenje tragedije",5],["fridrih-nice-ecce-homo","Fridrih Niče","Ecce Homo",5],["fridrih-nice-antihrist","Fridrih Niče","Antihrist",5],["artur-sopenhauer-kako-biti-uvek-u-pravu","Artur Šopenhauer","Kako biti uvek u pravu",5],["volter-filozofska-pisma","Volter","Filozofska pisma",5],["tomas-mor-utopija","Tomas Mor","Utopija",5],["nikolo-makijaveli-o-zaverama","Nikolo Makijaveli","O zaverama",5],["sun-cu-makijaveli-umece-vladanja","Sun Cu / Makijaveli","Umeće vladanja",5],["bertrand-rasel-istorija-zapadne-filosofije","Bertrand Rasel","Istorija zapadne filosofije",5],["e-k-grejling-istorija-filozofije","E. K. Grejling","Istorija filozofije",5],["edvard-krejg-filozofija","Edvard Krejg","Filozofija",5],["dzulija-enas-anticka-filozofija","Džulija Enas","Antička filozofija",5],["mihailo-duric-istorija-politicke-filozofije","Mihailo Đurić","Istorija političke filozofije",5],["mihailo-duric-mit-nauka-ideologija","Mihailo Đurić","Mit, nauka, ideologija",5],["milos-n-duric-istorija-helenske-etike","Miloš N. Đurić","Istorija helenske etike",5],["karl-jaspers-pitanje-krivice","Karl Jaspers","Pitanje krivice",5],["slavoj-zizek-poceti-iz-pocetka","Slavoj Žižek","Početi iz početka",5],["donatela-di-cezare-tortura","Donatela di Čezare","Tortura",5],["ajn-rend-vrlina-sebicnosti","Ajn Rend","Vrlina sebičnosti",5],["isaija-berlin-koreni-romantizma","Isaija Berlin","Koreni romantizma",5],["sreten-petrovic-estetika-u-doba-antiumetnosti","Sreten Petrović","Estetika u doba antiumetnosti",5],["d-duric-postojanje-boga","D. Đurić","Postojanje Boga",5],["mihael-kelmajer-i-konrad-paul-lisman-ko-ti-rece-da-si-go-adame","Mihael Kelmajer i Konrad Paul Lisman","Ko ti reče da si go, Adame?",5],["slobodan-divjak-recnik-osnovnih-termina-filozofije-politike","Slobodan Divjak","Rečnik osnovnih termina filozofije politike",5],["adam-svift-politicka-filozofija","Adam Svift","Politička filozofija",5],["andrija-kresic-humanizam-i-kriticko-misljenje","Andrija Krešić","Humanizam i kritičko mišljenje",5],["dzerald-gaus-o-filozofiji-politici-i-ekonomiji","Džerald Gaus","O filozofiji, politici i ekonomiji",5],["filozofija-udzbenik-za-gimnaziju","","Filozofija udžbenik za Gimnaziju",5],["logika-udzbenik-za-gimnaziju","","Logika udžbenik za Gimnaziju",5],["hana-arent-izvori-totalitarizma","Hana Arent","Izvori totalitarizma",6],["hana-arent-ajhman-u-jerusalimu","Hana Arent","Ajhman u Jerusalimu",6],["maks-veber-protestantska-etika-i-duh-kapitalizma","Maks Veber","Protestantska etika i duh kapitalizma",6],["entoni-gidens-sociologija","Entoni Gidens","Sociologija",6],["dzordz-ricer-savremena-socioloska-teorija-i-njeni-klasicni-koreni","Džordž Ricer","Savremena sociološka teorija i njeni klasični koreni",6],["kejt-nes-savremena-politicka-sociologija","Kejt Neš","Savremena politička sociologija",6],["dejvid-hjum-politicki-eseji","Dejvid Hjum","Politički eseji",6],["dzon-stjuart-mil-o-slobodi","Džon Stjuart Mil","O slobodi",6],["fridrih-hajek-put-u-ropstvo","Fridrih Hajek","Put u ropstvo",6],["robert-nozik-anarhija-drzava-i-utopija","Robert Nozik","Anarhija, država i utopija",6],["majkl-volzer-pravedni-i-nepravedni-ratovi","Majkl Volzer","Pravedni i nepravedni ratovi",6],["norman-beri-uvod-u-modernu-politicku-teoriju-drugo-izdanje","Norman Beri","Uvod u modernu političku teoriju (drugo izdanje)",6],["rod-hejg-i-martin-harop-uporedna-vladavina-i-politika-uvod","Rod Hejg i Martin Harop","Uporedna vladavina i politika: Uvod",6],["noam-comski-sta-to-hoce-amerika","Noam Čomski","Šta to hoće Amerika",6],["gustav-le-bon-psihologija-gomile","Gustav Le Bon","Psihologija gomile",6],["sergej-georgijevic-kara-murza-manipulacija-svescu","Sergej Georgijevič Kara-Murza","Manipulacija svešću",6],["de-meskita-i-smit-prirucnik-za-diktatore","De Meskita i Smit","Priručnik za diktatore",6],["dzejson-stenli-kako-funkcionise-fasizam","Džejson Stenli","Kako funkcioniše fašizam",6],["rob-rimen-vecito-vracanje-fasizma","Rob Rimen","Večito vraćanje fašizma",6],["florijan-biber-uspon-autoritarizma-na-zapadnom-balkanu","Florijan Biber","Uspon autoritarizma na Zapadnom Balkanu",6],["srda-popovic-i-metju-miler-mustra-za-revoluciju","Srđa Popović i Metju Miler","Mustra za revoluciju",6],["dejvid-moris-bolest-i-kultura-u-postmodernom-dobu","Dejvid Moris","Bolest i kultura u postmodernom dobu",6],["timoti-snajder-o-tiraniji-dvadeset-pouka-iz-dvadesetog-veka","Timoti Snajder","O tiraniji: Dvadeset pouka iz dvadesetog veka",6],["vojislav-stanovcic-politicka-teorija-i","Vojislav Stanovčić","Politička teorija (I)",6],["vucina-vasovic-savremene-demokratije-i","Vučina Vasović","Savremene demokratije I",6],["vucina-vasovic-savremene-demokratije-ii","Vučina Vasović","Savremene demokratije II",6],["ilija-vujacic-politicka-teorija-studije-portreti-rasprave","Ilija Vujačić","Politička teorija: studije, portreti, rasprave",6],["vukasin-pavlovic-civilno-drustvo-i-demokratija","Vukašin Pavlović","Civilno društvo i demokratija",6],["vukasin-pavlovic-politicka-moc","Vukašin Pavlović","Politička moć",6],["zoran-stojiljkovic-politicki-bukvar","Zoran Stojiljković","Politički bukvar",6],["zoran-stojiljkovic-politicka-sociologija-savremenog-drustva-priredio","Zoran Stojiljković","Politička sociologija savremenog društva (priredio)",6],["zoran-stojiljkovic-srbija-u-lavirintima-tranzicije","Zoran Stojiljković","Srbija u lavirintima tranzicije",6],["zoran-stojiljkovic-srbija-trazi-vodu","Zoran Stojiljković","Srbija traži vođu",6],["zoran-stojiljkovic-sva-lica-opozicije","Zoran Stojiljković","Sva lica opozicije",6],["slavisa-orlovic-politicki-zivot-srbije-izmedu-partokratije-i-demokratije","Slaviša Orlović","Politički život Srbije: Između partokratije i demokratije",6],["slavisa-orlovic-taoci-politike","Slaviša Orlović","Taoci politike",6],["slavisa-orlovic-politikoloski-ogledi","Slaviša Orlović","Politikološki ogledi",6],["slavisa-orlovic-vodic-za-izborne-kampanje","Slaviša Orlović","Vodič za izborne kampanje",6],["aleksandar-molnar-rasprava-o-prosvetiteljstvu-liberalizmu-i-nacionalizmu-u-prusiji-1","Aleksandar Molnar","Rasprava o prosvetiteljstvu, liberalizmu i nacionalizmu u Prusiji 1",6],["aleksandar-molnar-rasprava-o-prosvetiteljstvu-liberalizmu-i-nacionalizmu-u-prusiji-2","Aleksandar Molnar","Rasprava o prosvetiteljstvu, liberalizmu i nacionalizmu u Prusiji 2",6],["aleksandar-molnar-sunce-mita-i-dugacka-senka-karla-smita","Aleksandar Molnar","Sunce mita i dugačka senka Karla Šmita",6],["dragan-simeunovic-novovekovne-politicke-ideje-u-srba-knjiga-prva","Dragan Simeunović","Novovekovne političke ideje u Srba (knjiga prva)",6],["dragan-simeunovic-srpska-drzavotvorna-misao-novi-vek","Dragan Simeunović","Srpska državotvorna misao (Novi vek)",6],["sinisa-atlagic-izborne-poruke-i-svest-biraca","Siniša Atlagić","Izborne poruke i svest birača",6],["sinisa-atlagic-nacisticka-propaganda","Siniša Atlagić","Nacistička propaganda",6],["bojan-vranic-politicke-ideologije","Bojan Vranić","Političke ideologije",6],["misa-durkovic-politicka-misao-dzona-stjuarta-mila","Miša Đurković","Politička misao Džona Stjuarta Mila",6],["nenad-cekic-drzava-izmedu-anarhije-i-utopije","Nenad Cekić","Država između anarhije i utopije",6],["dragan-d-lakicevic-ogled-o-ustanovama-slobode","Dragan D. Lakićević","Ogled o ustanovama slobode",6],["aleksandar-pavkovic-i-petar-radan-stvaranje-novih-drzava","Aleksandar Pavković i Petar Radan","Stvaranje novih država",6],["miodrag-dordevic-istrazivanje-politike","Miodrag Đorđević","Istraživanje politike",6],["slobodan-antonic-elita-gradanstvo-i-slaba-drzava","Slobodan Antonić","Elita, građanstvo i slaba država",6],["dorde-vukadinovic-pompeja-na-balkanu","Đorđe Vukadinović","Pompeja na Balkanu",6],["marinko-m-vucinic-doba-politicke-beznacajnosti","Marinko M. Vučinić","Doba političke beznačajnosti",6],["milan-grol-iskusenja-demokratije","Milan Grol","Iskušenja demokratije",6],["cvijetin-milivojevic-nulta-2020-tacka","Cvijetin Milivojević","Nulta 2020 tačka",6],["jasa-prodanovic-istorija-politickih-stranaka-i-struja-u-srbiji","Jaša Prodanović","Istorija političkih stranaka i struja u Srbiji",6],["verica-mihajlovic-i-zoran-radonjic-dve-decenije-visestranacja-u-republici-srbiji","Verica Mihajlović i Zoran Radonjić","Dve decenije višestranačja u Republici Srbiji",6],["vladimir-milutinovic-sipanje-istine","Vladimir Milutinović","Sipanje istine",6],["aleksandar-ilic-kavez-i-slavuj","Aleksandar Ilić","Kavez i slavuj",6],["aleksandar-gajic-heroji-i-antiheroji","Aleksandar Gajić","Heroji i antiheroji",6],["goran-zivaljevic-sluzba-2","Goran Živaljević","Služba 2",6],["marko-vekovic-religija-za-politikologe","Marko Veković","Religija za politikologe",6],["vasic-jovanovic-dajovic-uvod-u-pravo","Vasić, Jovanović, Dajović","Uvod u pravo",6],["milan-jovanovic-i-dusan-vucicevic-priredili-kako-koga-i-zasto-smo-birali-izbori-u-srbiji-1990-2020-godine","Milan Jovanović i Dušan Vučićević (priredili)","Kako, koga i zašto smo birali: Izbori u Srbiji 1990–2020. godine",6],["demostat-zbornik-od-partijskog-monizma-do-partijskog-pluralizma-i-natrag-srbija-1990-2020","Demostat (zbornik)","Od partijskog monizma do partijskog pluralizma i natrag: Srbija 1990–2020.",6],["petar-bojanic-i-ivan-milenkovic-priredili-suveren-i-suverenost-izmedu-pojma-fikcije-i-politicke-emocije","Petar Bojanić i Ivan Milenković(priredili)","Suveren i suverenost: Između pojma, fikcije i političke emocije",6],["kosta-cavoski-priredio-odbor-za-odbranu-slobode-misli-i-izrazavanja-saopstenja-i-drugi-dokumenti","Kosta Čavoški (priredio)","Odbor za odbranu slobode misli i izražavanja: saopštenja i drugi dokumenti",6],["srecko-mihailovic-priredio-sindikati-politika","Srećko Mihailović (priredio)","Sindikati & Politika",6],["zloupotreba-naroda-2","","Zloupotreba naroda 2",6],["vukasin-pavlovic-priredio-ekologija-i-rat","Vukašin Pavlović (priredio)","Ekologija i rat",6],["stefan-rus-mol-i-ana-zagorac-kerser-novinarstvo","Štefan Rus-Mol i Ana Zagorac Keršer","Novinarstvo",7],["dzejms-poter-medijska-pismenost","Džejms Poter","Medijska pismenost",7],["zilija-kaze-spasavanje-medija","Žilija Kaže","Spasavanje medija",7],["divna-vuksanovic-filozofija-medija-ontologija-estetika-kritika","Divna Vuksanović","Filozofija medija: ontologija, estetika, kritika",7],["stanko-crnobrnja-estetika-televizije-i-novih-medija","Stanko Crnobrnja","Estetika televizije i novih medija",7],["aleksandar-luj-todorovic-interaktivna-televizija","Aleksandar-Luj Todorović","Interaktivna televizija",7],["marija-bruna-pusteto-politicki-marketing","Marija Bruna Pusteto","Politički marketing",7],["vilkoks-kameron-olt-ejdzi-odnosi-s-javnoscu-strategije-i-taktike","Vilkoks, Kameron, Olt, Ejdži","Odnosi s javnošću: Strategije i taktike",7],["danilo-l-nikolic-medijsko-pravo","Danilo L. Nikolić","Medijsko pravo",7],["juval-noa-harari-sapijens","Juval Noa Harari","Sapijens",8],["juval-noa-harari-homo-deus-kratka-istorija-sutrasnjice","Juval Noa Harari","Homo deus: Kratka istorija sutrašnjice",8],["juval-noa-harari-21-lekcija-za-21-vek","Juval Noa Harari","21 lekcija za 21. vek",8],["juval-noa-harari-neksus","Juval Noa Harari","Neksus",8],["dzared-dajmond-puske-mikrobi-i-celik","Džared Dajmond","Puške, mikrobi i čelik",8],["tim-marsal-zatocenici-geografije","Tim Maršal","Zatočenici geografije",8],["marvin-peri-intelektualna-istorija-evrope","Marvin Peri","Intelektualna istorija Evrope",8],["alan-bulok-hitler-slika-tiranije-i","Alan Bulok","Hitler: Slika tiranije I",8],["alan-bulok-hitler-slika-tiranije-ii","Alan Bulok","Hitler: Slika tiranije II",8],["alan-bulok-hitler-slika-tiranije-iii","Alan Bulok","Hitler: Slika tiranije III",8],["zan-pol-bled-hitlerovi-ljudi","Žan-Pol Bled","Hitlerovi ljudi",8],["radomir-smiljanic-hitler","Radomir Smiljanić","Hitler",8],["zoran-s-cvetkovic-gebels-gospodar-istinite-lazi","Zoran S. Cvetković","Gebels: gospodar istinite laži",8],["zak-delaru-istorija-gestapoa","Žak Delaru","Istorija Gestapoa",8],["andrej-mitrovic-fasizam-i-nacizam","Andrej Mitrović","Fašizam i nacizam",8],["dzejms-hoz-najkraca-istorija-nemacke","Džejms Hoz","Najkraća istorija Nemačke",8],["norman-oler-odvaljeni-droge-u-trecem-rajhu","Norman Oler","Odvaljeni: Droge u Trećem rajhu",8],["norman-oler-lsd-za-mamu","Norman Oler","LSD za mamu",8],["flanzbaum-novik-finkelstin-industrija-holokausta","Flanzbaum, Novik, Finkelstin","Industrija holokausta",8],["zimerman-poreklo-jedne-katastrofe","Zimerman","Poreklo jedne katastrofe",8],["idit-hamilton-eho-grcke","Idit Hamilton","Eho Grčke",8],["radina-vucetic-koka-kola-socijalizam","Radina Vučetić","Koka-kola socijalizam",8],["aleksandar-diklic-beograd-veciti-grad","Aleksandar Diklić","Beograd večiti grad",8],["momcilo-petrovic-zanimljiva-istorija-srba-u-147-prica","Momčilo Petrović","Zanimljiva istorija Srba u 147 priča",8],["luka-miceta-povratak-kralja","Luka Mičeta","Povratak kralja",8],["tom-filips-istina","Tom Filips","Istina",8],["robert-grevs-grcki-mitovi","Robert Grevs","Grčki mitovi",9],["robert-grevs-grcki-bogovi-i-heroji","Robert Grevs","Grčki bogovi i heroji",9],["nenad-gajic-slovenska-mitologija","Nenad Gajić","Slovenska mitologija",9],["artur-koterel-i-rejcel-storm-sveobuhvatna-enciklopedija-mitologije","Artur Koterel i Rejčel Storm","Sveobuhvatna enciklopedija mitologije",9],["good-wives-and-warriors-mitopedija","Good Wives and Warriors","Mitopedija",9],["dzin-mingis-grcki-mitovi","Džin Mingis","Grčki mitovi",9],["alan-bele-mitovi-price-i-legende-iz-celog-sveta","Alan Bele","Mitovi, priče i legende iz celog sveta",9],["luka-klickovic-i-filip-nikolic-religije-sveta-duhovna-bastina-covecanstva","Luka Kličković i Filip Nikolić","Religije sveta: Duhovna baština čovečanstva",9],["ricard-holovej-mala-istorija-religije","Ričard Holovej","Mala istorija religije",9],["ros-dikinson-mala-knjiga-o-svetskim-religijama","Ros Dikinson","Mala knjiga o svetskim religijama",9],["bojan-jovanovic-srpska-knjiga-mrtvih","Bojan Jovanović","Srpska knjiga mrtvih",9],["bojan-jovanovic-duh-paganskog-nasleda","Bojan Jovanović","Duh paganskog nasleđa",9],["kim-arnold-tarot-za-pocetnike","Kim Arnold","Tarot za početnike",9],["janis-varufakis-a-slabi-trpe-ono-sto-moraju","Janis Varufakis","A slabi trpe ono što moraju",10],["janis-varufakis-ovaj-svet-moze-da-bude-bolji","Janis Varufakis","Ovaj svet može da bude bolji",10],["dragan-veselinov-politicka-ekonomija","Dragan Veselinov","Politička ekonomija",10],["dragan-veselinov-muhamed-na-isusovom-krstu-politicka-ekonomija-islama","Dragan Veselinov","Muhamed na Isusovom krstu: Politička ekonomija islama",10],["dragan-veselinov-sumrak-seljastva","Dragan Veselinov","Sumrak seljaštva",10],["prof-dr-dragana-mitrovic-medunarodna-politicka-ekonomija","Prof. dr Dragana Mitrović","Međunarodna politička ekonomija",10],["dusan-pavlovic-spisi-iz-politicke-ekonomije","Dušan Pavlović","Spisi iz političke ekonomije",10],["prof-dr-branko-vasiljevic-lekcije-iz-savremene-politicke-ekonomije","Prof. dr Branko Vasiljević","Lekcije iz savremene političke ekonomije",10],["hal-varijan-mikroekonomija-sedmo-izdanje","Hal Varijan","Mikroekonomija (sedmo izdanje)",10],["gregori-i-stjuart-globalna-ekonomija-i-njeni-ekonomski-sistemi","Gregori i Stjuart","Globalna ekonomija i njeni ekonomski sistemi",10],["dr-miomir-jaksic-osnovi-makroekonomije","Dr Miomir Jakšić","Osnovi makroekonomije",10],["osnovi-makroekonomije-primeri","","Osnovi makroekonomije – Primeri",10],["dr-blagoje-paunovic-ekonomika-preduzeca","Dr Blagoje Paunović","Ekonomika preduzeća",10],["dr-milorad-ivanisevic-poslovne-finansije","Dr Milorad Ivanišević","Poslovne finansije",10],["dr-kata-skaric-jovanovic-finansijsko-racunovodstvo","Dr Kata Škarić-Jovanović","Finansijsko računovodstvo",10],["danica-jovic-snezana-miletic-dragana-mirovic-sinisa-radic-zbirka-zadataka-iz-finansijskog-racunovodstva","Danica Jović, Snežana Miletić, Dragana Mirović, Siniša Radić","Zbirka zadataka iz finansijskog računovodstva",10],["duricin-i-loncar-menadzment-pomocu-projekata","Đuričin i Lončar","Menadžment pomoću projekata",10],["biljana-bogicevic-milikic-menadzment-ljudskih-resursa","Biljana Bogićević Milikić","Menadžment ljudskih resursa",10],["mirjana-petkovic-nebojsa-janicijevic-i-biljana-bogicevic-milikic-organizacija","Mirjana Petković, Nebojša Janićijević i Biljana Bogićević Milikić","Organizacija",10],["dr-blagoje-paunovic-preduzetnistvo-i-upravljanje-malim-preduzecem","Dr Blagoje Paunović","Preduzetništvo i upravljanje malim preduzećem",10],["dr-blagoje-paunovic-i-mr-dimitraki-zipovski-poslovni-plan-vodic-za-izradu","Dr Blagoje Paunović i mr Dimitraki Zipovski","Poslovni plan: Vodič za izradu",10],["ljubisa-dabic-i-lucija-spirovic-jovanovic-poslovno-pravo","Ljubiša Dabić i Lucija Spirović-Jovanović","Poslovno pravo",10],["momcilo-milisavljevic-branko-maricic-mirjana-gligorijevic-osnovi-marketinga","Momčilo Milisavljević, Branko Maričić, Mirjana Gligorijević","Osnovi marketinga",10],["branko-rakita-i-sanja-mitic-medunarodni-marketing-od-lokalne-do-globalne-perspektive","Branko Rakita i Sanja Mitić","Međunarodni marketing: Od lokalne do globalne perspektive",10],["dr-vladan-bozic-i-dr-slobodan-acimovic-marketing-logistika","Dr Vladan Božić i Dr Slobodan Aćimović","Marketing logistika",10],["dragan-nikodijevic-menadzment-i-marketing-u-umetnosti","Dragan Nikodijević","Menadžment i marketing u umetnosti",10],["dubravka-pavlicic-teorija-odlucivanja","Dubravka Pavličić","Teorija odlučivanja",10],["marko-backovic-jovo-vuleta-ivana-prica-zoran-popovic-ekonomsko-matematicki-metodi-i-modeli","Marko Backović, Jovo Vuleta, Ivana Prica, Zoran Popović","Ekonomsko-matematički metodi i modeli",10],["dr-olgica-boskovic-i-dr-radmila-dragutinovic-mitrovic-osnovi-statisticke-analize-elementi-analize-vremenskih-serija","Dr Olgica Bošković i dr Radmila Dragutinović Mitrović","Osnovi statističke analize – Elementi analize vremenskih serija",10],["dr-olgica-boskovic-dr-radmila-dragutinovic-mitrovic-i-dr-dubravka-pavlicic-metodi-statisticke-analize-zbirka-resenih-zadataka","Dr Olgica Bošković, dr Radmila Dragutinović Mitrović i dr Dubravka Pavličić","Metodi statističke analize – Zbirka rešenih zadataka",10],["al-svejgart-sweigart-uvod-u-python-automatizovanje-dosadnih-poslova","Al Svejgart (Sweigart)","Uvod u Python: Automatizovanje dosadnih poslova",10],["erik-metis-matthes-python-intenzivni-kurs","Erik Metis (Matthes)","Python: Intenzivni kurs",10],["dr-dzordan-piterson-mape-znacenja-arhitektura-verovanja","Dr Džordan Piterson","Mape značenja: Arhitektura verovanja",11],["timoti-gauers-matematika","Timoti Gauers","Matematika",11],["frenk-klouz-fizika-elementarnih-cestica","Frenk Klouz","Fizika elementarnih čestica",11],["leonardo-da-vinci-kodeksi-i-njegovi-izumi","Leonardo da Vinči","Kodeksi i njegovi izumi",11],["dovani-civardi-crtanje-kompletan-vodic","Đovani Čivardi","Crtanje: Kompletan vodič",11],["trisa-raker-trisha-rucker-umetnicki-odgovori-slikanje","Triša Raker (Trisha Rucker)","Umetnički odgovori: Slikanje",11],["dzenifer-king-umetnicki-odgovori-slikanje","Dženifer King","Umetnički odgovori: Slikanje",11],["ketrin-huang-i-a-d-rozenberg-sun-cuovo-umece-ratovanja-za-zene","Ketrin Huang i A. D. Rozenberg","Sun Cuovo umeće ratovanja za žene",11],["national-geographic-kids-egmont-zasto-sam-ja-covek","National Geographic Kids (Egmont)","Zašto sam ja čovek?",11],["national-geographic-kids-egmont-zasto-je-moje-telo-drugacije-od-tvog","National Geographic Kids (Egmont)","Zašto je moje telo drugačije od tvog?",11],["national-geographic-kids-egmont-zasto-volim-zivotinje","National Geographic Kids (Egmont)","Zašto volim životinje?",11],["national-geographic-kids-egmont-zasto-zivotinje-nisu-kao-ljudi","National Geographic Kids (Egmont)","Zašto životinje nisu kao ljudi?",11],["national-geographic-kids-egmont-zasto-je-zemlja-cudesna","National Geographic Kids (Egmont)","Zašto je zemlja čudesna?",11],["national-geographic-kids-egmont-zasto-je-nebo-plavo","National Geographic Kids (Egmont)","Zašto je nebo plavo?",11],["national-geographic-kids-egmont-zasto-me-fascinira-svemir","National Geographic Kids (Egmont)","Zašto me fascinira svemir?",11],["national-geographic-kids-egmont-zasto-ne-vidim-sve-zvezde","National Geographic Kids (Egmont)","Zašto ne vidim sve zvezde?",11],["national-geographic-kids-egmont-zasto-mi-je-potrebna-tehnologija","National Geographic Kids (Egmont)","Zašto mi je potrebna tehnologija?",11],["national-geographic-kids-egmont-zasto-masine-ne-mogu-da-me-zamene","National Geographic Kids (Egmont)","Zašto mašine ne mogu da me zamene?",11],["national-geographic-kids-egmont-zasto-je-vazna-istorija","National Geographic Kids (Egmont)","Zašto je važna istorija?",11],["national-geographic-kids-egmont-zasto-ne-znam-sve-o-proslosti","National Geographic Kids (Egmont)","Zašto ne znam sve o prošlosti?",11],["dk-the-philosophy-book","DK","The Philosophy Book",12],["dk-the-politics-book","DK","The Politics Book",12],["dk-the-history-book","DK","The History Book",12],["dk-the-mythology-book","DK","The Mythology Book",12],["dk-signs-symbols-an-illustrated-guide-to-their-origins-and-meanings","DK","Signs & Symbols: An Illustrated Guide to Their Origins and Meanings",12],["dk-a-history-of-magic-witchcraft-the-occult","DK","A History of Magic, Witchcraft & the Occult",12],["dk-the-economics-book","DK","The Economics Book",12],["donald-sommerville-world-war-ii-an-illustrated-history","Donald Sommerville","World War II: An Illustrated History",12],["ian-westwell-world-war-i-an-illustrated-history","Ian Westwell","World War I: An Illustrated History",12],["frenk-herbert-dune-50th-anniversary-edition","Frenk Herbert","Dune (50th Anniversary Edition)",12],["vilijam-golding-lord-of-the-flies","Vilijam Golding","Lord of the Flies",12],["harper-li-to-kill-a-mockingbird","Harper Li","To Kill a Mockingbird",12],["john-harris-the-dark-side-of-the-moon","John Harris","The Dark Side of the Moon",12],["matijas-vegner-priredio-abschied-von-heinrich-heine","Matijas Vegner (priredio)","Abschied von Heinrich Heine",12],["richard-chapman-guitar-dk","Richard Chapman","Guitar (DK)",12],["raymond-murphy-english-grammar-in-use-cambridge","Raymond Murphy","English Grammar in Use (Cambridge)",12]],"spisak":[["harald-jener-vucje-doba-nemacka-i-nemci-1945-1955","Harald Jener","Vučje doba: Nemačka i Nemci 1945–1955",8],["arent-conditio-humana-vita-activa","Arent","Conditio humana (Vita activa)",6],["hana-arent-o-revoluciji","Hana Arent","O revoluciji",6],["aristotel-metafizika","Aristotel","Metafizika",5],["aristotel-organon","Aristotel","Organon",5],["aristotel-politika","Aristotel","Politika",5],["daron-asemoglu-i-dzejms-a-robinson-zasto-narodi-propadaju-poreklo-moci-prosperiteta-i-siromastva","Daron Asemoglu i Džejms A. Robinson","Zašto narodi propadaju: poreklo moći, prosperiteta i siromaštva",10],["jan-asman-monoteizam-i-jezik-nasilja","Jan Asman","Monoteizam i jezik nasilja",9],["avgustin-ispovesti","Avgustin","Ispovesti",9],["fransis-bal-moc-medija","Fransis Bal","Moć medija",7],["ulrih-bek-rizicno-drustvo-u-susret-novoj-moderni","Ulrih Bek","Rizično društvo: u susret novoj moderni",6],["berkli-rasprava-o-principima-ljudskog-saznanja","Berkli","Rasprava o principima ljudskog saznanja",5],["berkli-tri-dijaloga-izmedu-hilasa-i-filanusa","Berkli","Tri dijaloga između Hilasa i Filanusa",5],["isaija-berlin-cetiri-ogleda-o-slobodi","Isaija Berlin","Četiri ogleda o slobodi",5],["isaija-berlin-ruski-mislioci","Isaija Berlin","Ruski mislioci",5],["norberto-bobio-buducnost-demokratije-odbrana-pravila-igre","Norberto Bobio","Budućnost demokratije (odbrana pravila igre)",6],["zan-bodrijar-potrosacko-drustvo","Žan Bodrijar","Potrošačko društvo",6],["zan-bodrijar-simulakrumi-i-simulacija","Žan Bodrijar","Simulakrumi i simulacija",5],["pjer-burdije-predavanje-o-predavanju","Pjer Burdije","Predavanje o predavanju",6],["marko-tulije-ciceron-drzava-de-re-publica","Marko Tulije Ciceron","Država (De re publica)",5],["marko-tulije-ciceron-zakoni-de-legibus","Marko Tulije Ciceron","Zakoni (De legibus)",5],["ivan-colovic-balkan-teror-kulture-ogledi-o-politickoj-antropologiji-2","Ivan Čolović","Balkan – teror kulture: ogledi o političkoj antropologiji 2",6],["ivan-colovic-bordel-ratnika-folklor-politika-i-rat","Ivan Čolović","Bordel ratnika: folklor, politika i rat",6],["ivan-colovic-politika-simbola-ogledi-o-politickoj-antropologiji","Ivan Čolović","Politika simbola: ogledi o političkoj antropologiji",6],["ivan-colovic-rastanak-s-identitetom-ogledi-o-politickoj-antropologiji-3","Ivan Čolović","Rastanak s identitetom: ogledi o političkoj antropologiji 3",6],["ivan-colovic-smrt-na-kosovu-polju-istorija-kosovskog-mita","Ivan Čolović","Smrt na Kosovu polju: istorija kosovskog mita",6],["robert-dal-demokratija-i-njeni-kriticari","Robert Dal","Demokratija i njeni kritičari",6],["gi-debor-drustvo-spektakla","Gi Debor","Društvo spektakla",5],["dekart-diskurs-o-metodi","Dekart","Diskurs o metodi",5],["dekart-rec-o-metodi-dobrog-vodenja-svoga-uma-i-istrazivanja-istine-u-naukama-uz-prakticna-i-jasna-pravila-rukovodenja-duhom","Dekart","Reč o metodi dobrog vođenja svoga uma i istraživanja istine u naukama (uz „Praktična i jasna pravila rukovođenja duhom“)",5],["dekart-strasti-duse","Dekart","Strasti duše",5],["emil-dirkem-elementarni-oblici-religijskog-zivota-totemisticki-sistem-u-australiji","Emil Dirkem","Elementarni oblici religijskog života: totemistički sistem u Australiji",6],["emil-dirkem-o-podeli-drustvenog-rada","Emil Dirkem","O podeli društvenog rada",6],["jasna-dragovic-soso-spasioci-nacije-intelektualna-opozicija-srbije-i-ozivljavanje-nacionalizma","Jasna Dragović-Soso","Spasioci nacije: intelektualna opozicija Srbije i oživljavanje nacionalizma",8],["ronald-dvorkin-carstvo-prava","Ronald Dvorkin","Carstvo prava",6],["zoran-dindic-jugoslavija-kao-nedovrsena-drzava","Zoran Đinđić","Jugoslavija kao nedovršena država",6],["mirca-elijade-mitovi-snovi-i-misterije","Mirča Elijade","Mitovi, snovi i misterije",9],["norbert-elijas-proces-civilizacije-sociogeneticka-i-psihogeneticka-istrazivanja","Norbert Elijas","Proces civilizacije: sociogenetička i psihogenetička istraživanja",6],["thomas-hylland-eriksen-etnicitet-i-nacionalizam","Thomas Hylland Eriksen","Etnicitet i nacionalizam",6],["julijus-evola-pobuna-protiv-modernog-sveta","Julijus Evola","Pobuna protiv modernog sveta",9],["marcelo-foa-gospodari-medija","Marčelo Foa","Gospodari medija",7],["milton-fridman-kapitalizam-i-sloboda","Milton Fridman","Kapitalizam i sloboda",6],["milton-i-roz-fridman-sloboda-izbora-kako-je-naslov-naveden-u-radu","Milton i Roz Fridman","Sloboda izbora (kako je naslov naveden u radu)",6],["erih-from-bekstvo-od-slobode","Erih From","Bekstvo od slobode",6],["fuko-reci-i-stvari-arheologija-humanistickih-nauka","Fuko","Reči i stvari: arheologija humanističkih nauka",5],["misel-fuko-nadzirati-i-kaznjavati-nastanak-zatvora","Mišel Fuko","Nadzirati i kažnjavati: nastanak zatvora",5],["misel-fuko-radanje-biopolitike-predavanja-na-kolez-de-fransu-1978-1979","Mišel Fuko","Rađanje biopolitike: predavanja na Kolež de Fransu 1978–1979",5],["misel-fuko-treba-braniti-drustvo-predavanja-na-koledz-de-fransu","Mišel Fuko","Treba braniti društvo (predavanja na Koledž de Fransu)",5],["frensis-fukujama-gradenje-drzave","Frensis Fukujama","Građenje države",6],["frensis-fukujama-kraj-istorije-i-poslednji-covek","Frensis Fukujama","Kraj istorije i poslednji čovek",6],["entoni-gidens-posledice-modernosti","Entoni Gidens","Posledice modernosti",6],["erik-gordi-kultura-vlasti-u-srbiji-nacionalizam-i-razaranje-alternativa","Erik Gordi","Kultura vlasti u Srbiji: nacionalizam i razaranje alternativa",6],["antonio-gramsi-filozofija-istorije-i-politike-izbor-iz-dela-pisma-iz-zatvora","Antonio Gramši","Filozofija istorije i politike: izbor iz dela; Pisma iz zatvora",6],["antonio-gramsi-problemi-revolucije-intelektualci-i-revolucija","Antonio Gramši","Problemi revolucije: Intelektualci i revolucija",6],["jirgen-habermas-javno-mnjenje-istrazivanje-u-oblasti-jedne-kategorije-gradanskog-drustva-original-strukturwandel-der-offentlichkeit","Jirgen Habermas","Javno mnjenje: istraživanje u oblasti jedne kategorije građanskog društva (original: Strukturwandel der Öffentlichkeit)",6],["sebastijan-hafner-istorija-jednog-nemca","Sebastijan Hafner","Istorija jednog Nemca",8],["hajdeger-bitak-i-vreme","Hajdeger","Bitak i vreme",5],["hajdeger-putni-znakovi","Hajdeger","Putni znakovi",5],["fridrih-fon-hajek-pravo-zakonodavstvo-i-sloboda","Fridrih fon Hajek","Pravo, zakonodavstvo i sloboda",6],["samjuel-hantington-sukob-civilizacija","Samjuel Hantington","Sukob civilizacija",6],["samjuel-hantington-treci-talas","Samjuel Hantington","Treći talas",6],["dejvid-harvi-kratka-istorija-neoliberalizma","Dejvid Harvi","Kratka istorija neoliberalizma",10],["hegel-fenomenologija-duha","Hegel","Fenomenologija duha",5],["hegel-filozofija-istorije","Hegel","Filozofija istorije",5],["hegel-istorija-filozofije-3-toma","Hegel","Istorija filozofije (3 toma)",5],["dejvid-held-demokratija-i-globalni-poredak","Dejvid Held","Demokratija i globalni poredak",6],["adolf-hitler-majn-kampf-moja-borba-primarni-izvor","Adolf Hitler","Majn kampf (Moja borba), primarni izvor",8],["huserl-filozofija-kao-stroga-nauka","Huserl","Filozofija kao stroga nauka",5],["huserl-ideja-fenomenologije","Huserl","Ideja fenomenologije",5],["huserl-kartezijanske-meditacije","Huserl","Kartezijanske meditacije",5],["ernst-jinger-radnik","Ernst Jinger","Radnik",5],["slobodan-jovanovic-drzava-knj-1-i-2","Slobodan Jovanović","Država (knj. 1 i 2)",6],["slobodan-jovanovic-iz-istorije-politickih-doktrina-platon-makiaveli-berk-marks","Slobodan Jovanović","Iz istorije političkih doktrina: Platon, Makiaveli, Berk, Marks",6],["imanuel-kant-metafizika-morala","Imanuel Kant","Metafizika morala",5],["imanuel-kant-um-i-sloboda-spisi-iz-filozofije-istorije-prava-i-drzave-sadrzi-vecni-mir-filozofski-nacrt","Imanuel Kant","Um i sloboda: spisi iz filozofije istorije, prava i države (sadrži „Večni mir. Filozofski nacrt“)",5],["kant-kritika-moci-sudenja","Kant","Kritika moći suđenja",5],["kant-kritika-praktickog-uma","Kant","Kritika praktičkog uma",5],["kant-prolegomena-za-svaku-buducu-metafiziku","Kant","Prolegomena za svaku buduću metafiziku",5],["ernst-kasirer-mit-o-drzavi","Ernst Kasirer","Mit o državi",6],["manuel-kastels-moc-komunikacija-original-communication-power-oup-2009","Manuel Kastels","Moć komunikacija (original: Communication Power, OUP 2009)",7],["manuel-kastels-mreze-revolta-i-nade-drustveni-pokreti-u-doba-interneta","Manuel Kastels","Mreže revolta i nade: društveni pokreti u doba interneta",6],["manuel-kastels-sunovrat-kriza-liberalne-demokratije","Manuel Kastels","Sunovrat: kriza liberalne demokratije",6],["carls-kegli-judzin-vitkof-svetska-politika-trend-i-transformacija","Čarls Kegli, Judžin Vitkof","Svetska politika: trend i transformacija",6],["hans-kelzen-cista-teorija-prava","Hans Kelzen","Čista teorija prava",6],["hans-kelzen-o-sustini-i-vrednosti-demokratije","Hans Kelzen","O suštini i vrednosti demokratije",6],["kjerkegor-bolest-na-smrt","Kjerkegor","Bolest na smrt",5],["kjerkegor-ili-ili-i-drugi-naslovi","Kjerkegor","Ili–ili (i drugi naslovi)",5],["kjerkegor-strah-i-drhtanje","Kjerkegor","Strah i drhtanje",5],["zak-koenen-iter-sociologija-elita","Žak Koenen-Iter","Sociologija elita",6],["radomir-konstantinovic-filosofija-palanke","Radomir Konstantinović","Filosofija palanke",5],["luis-kozer-funkcije-drustvenog-sukoba","Luis Kozer","Funkcije društvenog sukoba",6],["ivan-krastev-ometena-demokratija-globalna-politika-protesta","Ivan Krastev","Ometena demokratija: globalna politika protesta",6],["ivan-krastev-posle-evrope","Ivan Krastev","Posle Evrope",6],["mil-veber-hajek-poper-polanji-kritika-kolektivizma-liberalna-misao-o-socijalizmu-zbornik","Mil, Veber, Hajek, Poper, Polanji","Kritika kolektivizma: Liberalna misao o socijalizmu (zbornik)",6],["todor-kuljic-teorije-o-totalitarizmu","Todor Kuljić","Teorije o totalitarizmu",6],["kristofer-las-pobuna-elita-i-izdaja-demokratije","Kristofer Laš","Pobuna elita i izdaja demokratije",6],["huan-linc-alfred-stepan-demokratska-tranzicija-i-konsolidacija","Huan Linc, Alfred Stepan","Demokratska tranzicija i konsolidacija",6],["sejmor-martin-lipset-politicki-covek-drustvena-osnova-politike","Sejmor Martin Lipset","Politički čovek: društvena osnova politike",6],["dzon-lok-dve-rasprave-o-vladi","Džon Lok","Dve rasprave o vladi",5],["dzon-lok-dve-rasprave-o-vladi-knj-1","Džon Lok","Dve rasprave o vladi, knj. 1",5],["radomir-d-lukic-teorija-drzave-i-prava","Radomir D. Lukić","Teorija države i prava",6],["makijaveli-vladalac","Makijaveli","Vladalac",5],["predrag-j-markovic-beograd-izmedu-istoka-i-zapada-1948-1965","Predrag J. Marković","Beograd između Istoka i Zapada 1948–1965",8],["karl-marks-osamnaesti-brimer-luja-bonaparte","Karl Marks","Osamnaesti brimer Luja Bonaparte",6],["marks-kapital-kritika-politicke-ekonomije-dela-tom-21-23","Marks","Kapital. Kritika političke ekonomije (Dela, tom 21–23)",10],["marks-prilog-kritici-politicke-ekonomije","Marks","Prilog kritici političke ekonomije",10],["marks-engels-nemacka-ideologija-i","Marks, Engels","Nemačka ideologija I",5],["dzon-stjuart-mil-potcinjenost-zena","Džon Stjuart Mil","Potčinjenost žena",6],["dzon-stjuart-mil-utilitarizam","Džon Stjuart Mil","Utilitarizam",5],["branko-milanovic-globalna-nejednakost-novi-pristup-za-doba-globalizacije","Branko Milanović","Globalna nejednakost: novi pristup za doba globalizacije",10],["jan-verner-miler-sta-je-populizam","Jan-Verner Miler","Šta je populizam?",6],["olivera-milosavljevic-u-tradiciji-nacionalizma-ili-stereotipi-srpskih-intelektualaca-xx-veka-o-nama-i-drugima","Olivera Milosavljević","U tradiciji nacionalizma ili stereotipi srpskih intelektualaca XX veka o „nama“ i „drugima“",8],["ceslav-milos-zarobljeni-um","Česlav Miloš","Zarobljeni um",6],["rajt-mils-elita-vlasti","Rajt Mils","Elita vlasti",6],["dzon-mirsajmer-tragedija-politike-velikih-sila","Džon Miršajmer","Tragedija politike velikih sila",6],["dzon-mirsajmer-velika-zabluda-liberalni-snovi-i-medunarodna-realnost","Džon Miršajmer","Velika zabluda: liberalni snovi i međunarodna realnost",6],["sarl-de-monteskje-o-duhu-zakona","Šarl de Monteskje","O duhu zakona",5],["sarl-de-monteskje-o-duhu-zakona-izbor","Šarl de Monteskje","O duhu zakona: izbor",5],["serz-moskovisi-doba-gomila-1-2","Serž Moskovisi","Doba gomila 1–2",6],["fridrih-nice-s-one-strane-dobra-i-zla","Fridrih Niče","S one strane dobra i zla",5],["nice-genealogija-morala","Niče","Genealogija morala",5],["nice-ljudsko-suvise-ljudsko","Niče","Ljudsko, suviše ljudsko",5],["marta-nusbaum-feministicka-kritika-liberalizma-esej-nije-knjiga","Marta Nusbaum","Feministička kritika liberalizma (esej, nije knjiga)",5],["klaus-ofe-evropa-u-zamci","Klaus Ofe","Evropa u zamci",6],["klaus-ofe-modernost-i-drzava","Klaus Ofe","Modernost i država",6],["slavisa-orlovic-nadziranje-demokratije","Slaviša Orlović","Nadziranje demokratije",6],["slavisa-orlovic-politicka-sociologija","Slaviša Orlović","Politička sociologija",6],["slavisa-orlovic-politicke-partije-i-moc","Slaviša Orlović","Političke partije i moć",6],["hose-ortega-i-gaset-pobuna-masa","Hose Ortega i Gaset","Pobuna masa",6],["robert-pakston-anatomija-fasizma","Robert Pakston","Anatomija fašizma",8],["pantic-pavlovic-javno-mnenje-koncept-i-komparativna-istrazivanja","Pantić, Pavlović","Javno mnenje: koncept i komparativna istraživanja",6],["miroslav-pecujlic-globalizacija-dva-lica-sveta","Miroslav Pečujlić","Globalizacija, dva lica sveta",6],["platon-zakoni","Platon","Zakoni",5],["karl-poper-logika-naucnog-otkrica","Karl Poper","Logika naučnog otkrića",5],["karl-poper-otvoreno-drustvo-i-njegovi-neprijatelji-i-ii-tom-i-car-platona","Karl Poper","Otvoreno društvo i njegovi neprijatelji I–II (tom I: Čar Platona)",6],["nebojsa-popov-prir-srpska-strana-rata-trauma-i-katarza-u-istorijskom-pamcenju-i-ii","Nebojša Popov (prir.)","Srpska strana rata: trauma i katarza u istorijskom pamćenju I–II",8],["zbornik-tekstovi-rotbarda-i-ouksota-poredak-i-sloboda-razgovori-libertarijanaca-i-konzervativaca","zbornik (tekstovi Rotbarda i Oukšota)","Poredak i sloboda – razgovori libertarijanaca i konzervativaca",6],["dejana-prnjat-komunikacije-udzbenik-deo-3-1-politicka-propaganda-3-2-politicki-marketing","Dejana Prnjat","Komunikacije (udžbenik; deo 3.1 „Politička propaganda“, 3.2 „Politički marketing“)",7],["miroljub-radojkovic-branimir-stojkovic-aleksandar-vranjes-medunarodno-komuniciranje-u-informacionom-drustvu","Miroljub Radojković, Branimir Stojković, Aleksandar Vranješ","Međunarodno komuniciranje u informacionom društvu",7],["milan-ristovic-mussolini-ante-portas-italijanski-fasizam-i-jugoslovensko-susedstvo-1919-1925","Milan Ristović","Mussolini ante portas: italijanski fašizam i jugoslovensko susedstvo (1919–1925)",8],["dzon-rols-prava-naroda","Džon Rols","Prava naroda",6],["dzon-rols-teorija-pravde","Džon Rols","Teorija pravde",6],["ruso-drustveni-ugovor","Ruso","Društveni ugovor",5],["renata-salecl-tiranija-izbora","Renata Salecl","Tiranija izbora",6],["dovani-sartori-demokratija-sta-je-to","Đovani Sartori","Demokratija šta je to?",6],["sartr-bice-i-nistavilo-2-toma","Sartr","Biće i ništavilo (2 toma)",5],["sartr-egzistencijalizam-i-marksizam","Sartr","Egzistencijalizam i marksizam",5],["piter-singer-prakticna-etika","Piter Singer","Praktična etika",5],["zoran-slavujevic-izborne-kampanje-pohod-na-birace","Zoran Slavujević","Izborne kampanje: pohod na birače",6],["zoran-slavujevic-politicki-marketing","Zoran Slavujević","Politički marketing",7],["kvin-slobodijan-globalisti-kraj-doba-carstva-i-radanje-neoliberalizma","Kvin Slobodijan","Globalisti: kraj doba carstva i rađanje neoliberalizma",8],["adam-smit-istrazivanje-prirode-i-uzroka-bogatstva-naroda","Adam Smit","Istraživanje prirode i uzroka bogatstva naroda",10],["dusan-spasojevic-antipolitika","Dušan Spasojević","Antipolitika",6],["baruh-de-spinoza-politicki-traktat","Baruh de Spinoza","Politički traktat",5],["spinoza-etika-geometrijskim-redom-izlozena","Spinoza","Etika (geometrijskim redom izložena)",5],["vojislav-stanovcic-politicke-ideje-i-ideologije","Vojislav Stanovčić","Političke ideje i ideologije",6],["dubravka-stojanovic-ulje-na-vodi-ogledi-iz-istorije-sadasnjosti-srbije","Dubravka Stojanović","Ulje na vodi: ogledi iz istorije sadašnjosti Srbije",8],["karl-smit-nomos-zemlje","Karl Šmit","Nomos zemlje",6],["karl-smit-norma-i-odluka-karl-smit-i-njegovi-kriticari","Karl Šmit","Norma i odluka: Karl Šmit i njegovi kritičari",6],["sopenhauer-svet-kao-volja-i-predstava-i","Šopenhauer","Svet kao volja i predstava I",5],["jirg-stajner-osnovi-deliberativne-demokratije","Jirg Štajner","Osnovi deliberativne demokratije",6],["leo-straus-prirodno-pravo-i-istorija","Leo Štraus","Prirodno pravo i istorija",5],["hagen-sulce-drzava-i-nacija-u-evropskoj-istoriji","Hagen Šulce","Država i nacija u evropskoj istoriji",8],["jozef-sumpeter-kapitalizam-socijalizam-i-demokratija","Jozef Šumpeter","Kapitalizam, socijalizam i demokratija",6],["jael-tamir-liberalni-nacionalizam","Jael Tamir","Liberalni nacionalizam",6],["aleksis-de-tokvil-o-demokratiji-u-americi","Aleksis de Tokvil","O demokratiji u Americi",6],["aleksis-de-tokvil-stari-rezim-i-revolucija","Aleksis de Tokvil","Stari režim i revolucija",6],["mark-tompson-proizvodnja-rata-mediji-u-srbiji-hrvatskoj-i-bosni-i-hercegovini","Mark Tompson","Proizvodnja rata: mediji u Srbiji, Hrvatskoj i Bosni i Hercegovini",7],["tukidid-peloponeski-rat","Tukidid","Peloponeski rat",8],["maks-veber-politicki-spisi","Maks Veber","Politički spisi",6],["maks-veber-politika-kao-poziv-u-zborniku-duhovni-rad-kao-poziv","Maks Veber","Politika kao poziv (u zborniku „Duhovni rad kao poziv“)",6],["maks-veber-privreda-i-drustvo-1-2","Maks Veber","Privreda i društvo 1–2",6],["maks-veber-sabrani-spisi-o-sociologiji-religije","Maks Veber","Sabrani spisi o sociologiji religije",6],["aleksandar-vent-drustvena-teorija-medunarodne-politike","Aleksandar Vent","Društvena teorija međunarodne politike",6],["vitgenstajn-filozofska-istrazivanja","Vitgenštajn","Filozofska istraživanja",5],["kenet-volc-teorija-medunarodne-politike","Kenet Volc","Teorija međunarodne politike",6],["majkl-volcer-podrucja-pravde-odbrana-pluralizma-i-jednakosti-sfere-pravde","Majkl Volcer","Područja pravde: odbrana pluralizma i jednakosti (Sfere pravde)",6],["radina-vucetic-monopol-na-istinu-partija-kultura-i-cenzura-u-srbiji-sezdesetih-i-sedamdesetih-godina-xx-veka","Radina Vučetić","Monopol na istinu: partija, kultura i cenzura u Srbiji šezdesetih i sedamdesetih godina XX veka",8],["veljko-vujacic-nacionalizam-mit-i-drzava-u-rusiji-i-srbiji-pretece-raspada-sovjetskog-saveza-i-jugoslavije","Veljko Vujačić","Nacionalizam, mit i država u Rusiji i Srbiji: preteče raspada Sovjetskog Saveza i Jugoslavije",6]]};
 
+</script>
+<script>
+// čestitke: ključ je id knjige sa spiska, tekst slobodno menjaj
+window.PORUKE = {
+"harald-jener-vucje-doba-nemacka-i-nemci-1945-1955": "Odličan izbor. Deset godina nemačke istorije posle 1945, jer ti je očigledno falilo baš još sadržaja o nacistima. Svaka čast, i na doslednosti.",
+"arent-conditio-humana-vita-activa": "Kupila si Arent o tome šta znači delati. Fenomenalno. Sad samo da pređeš sa kupovine na delanje, recimo na čitanje.",
+"hana-arent-o-revoluciji": "Revolucija kupljena. Izvedena bez žrtava, osim po budžet. Sjajna knjiga, ne drži je kao ukras.",
+"aristotel-metafizika": "Aristotel: Metafizika. Onaj tvoj mačak bi je pročitao brže. Ali bravo, ovo je temelj.",
+"aristotel-organon": "Organon, ceo alat za logično mišljenje. Koristan, pogotovo kad sebi objašnjavaš zašto ti treba još knjiga.",
+"aristotel-politika": "Čovek je političko biće, a ti biće koje kupuje političke knjige. Odličan izbor, klasik bez mane.",
+"daron-asemoglu-i-dzejms-a-robinson-zasto-narodi-propadaju-poreklo-moci-prosperiteta-i-siromastva": "Zašto narodi propadaju. Spojler: institucije, ne rokovi za ispit. Mada ni to ne pomaže. Jaka knjiga.",
+"jan-asman-monoteizam-i-jezik-nasilja": "Asman o jeziku nasilja. Lagana literatura za pred spavanje, nema šta. Ali ozbiljno, vrlo pametna knjiga.",
+"avgustin-ispovesti": "Avgustin je molio za vrlinu, samo ne još. Ti isto to radiš sa čitanjem. Divan izbor.",
+"fransis-bal-moc-medija": "Moć medija. Kao da ti to iz redakcije nije poznato. Ajde, bar ćeš sad imati i fusnotu.",
+"ulrih-bek-rizicno-drustvo-u-susret-novoj-moderni": "Rizično društvo. Najveći rizik je da ostane u celofanu. Odlična, i dalje zvuči kao jutrošnje vesti.",
+"berkli-rasprava-o-principima-ljudskog-saznanja": "Berkli: postojati znači biti opažen. Ako knjigu ne otvoriš, pitanje je da li uopšte postoji.",
+"berkli-tri-dijaloga-izmedu-hilasa-i-filanusa": "I dijalozi sa Berklijem. Hilas i Filanus razgovaraju, a ti konačno imaš društvo koje ne šalje poruke sa posla.",
+"isaija-berlin-cetiri-ogleda-o-slobodi": "Dve slobode po Berlinu. Ti si upravo iskoristila onu treću: slobodu da kupiš još knjiga. Sjajan izbor.",
+"isaija-berlin-ruski-mislioci": "Ruski mislioci, jež i lisica. Ti si lisica: znaš sto stvari i kupuješ sto i prvu. Fenomenalno.",
+"norberto-bobio-buducnost-demokratije-odbrana-pravila-igre": "Bobio i pravila igre. Tvoje pravilo igre je jasno: prvo kupi, posle se snađi. Kratka, pametna, vredi.",
+"zan-bodrijar-potrosacko-drustvo": "Potrošačko društvo. Kupila si knjigu protiv kupovine. Ironija ti je danas na nivou. Aplauz.",
+"zan-bodrijar-simulakrumi-i-simulacija": "Simulakrumi. Da li si je stvarno kupila ili samo simuliraš načitanost? Vreme će pokazati. Jaka knjiga.",
+"pjer-burdije-predavanje-o-predavanju": "Burdije predaje o predavanju. Meta do bola. Kratka je, nemaš nikakav izgovor.",
+"marko-tulije-ciceron-drzava-de-re-publica": "Ciceron, Država. Rimljanin koji bi ti odmah zamerio odlaganje. Klasik, bravo.",
+"marko-tulije-ciceron-zakoni-de-legibus": "Ciceron, Zakoni. Komplet sa Državom, uredno kao nikad tvoj plan učenja. Lepo.",
+"ivan-colovic-balkan-teror-kulture-ogledi-o-politickoj-antropologiji-2": "Balkan i teror kulture. Kao da ti terora nedostaje u rasporedu. Čolović, dakle odlično.",
+"ivan-colovic-bordel-ratnika-folklor-politika-i-rat": "Bordel ratnika. Naslov za koji ćeš u prevozu dobiti poglede. Knjiga je za ozbiljnu čitateljku.",
+"ivan-colovic-politika-simbola-ogledi-o-politickoj-antropologiji": "Politika simbola. Simbolično je i što si je kupila, čitanje bi bilo već konkretna politika. Sjajan izbor.",
+"ivan-colovic-rastanak-s-identitetom-ogledi-o-politickoj-antropologiji-3": "Rastanak s identitetom. Osim s identitetom kupca knjiga, od njega se nećeš rastati nikad. Bravo.",
+"ivan-colovic-smrt-na-kosovu-polju-istorija-kosovskog-mita": "Kosovski mit, kritički. Komotno je ponesi na porodičnu slavu, ako voliš dinamične ručkove. Važna knjiga.",
+"robert-dal-demokratija-i-njeni-kriticari": "Dal o demokratiji i kritičarima. Ima odgovor na skoro svaki prigovor. Na tvoj „nemam kad da čitam“ nema.",
+"gi-debor-drustvo-spektakla": "Društvo spektakla. Zato ti i pravim konfete, da doživiš kritiku iznutra. Odličan izbor.",
+"dekart-diskurs-o-metodi": "Dekart: mislim, dakle postojim. Kupujem, dakle čitam, to već ne važi. Ali bravo.",
+"dekart-rec-o-metodi-dobrog-vodenja-svoga-uma-i-istrazivanja-istine-u-naukama-uz-prakticna-i-jasna-pravila-rukovodenja-duhom": "Pun naslov ove knjige duži je od nekih tvojih pauza za učenje. Čestitam, pročitala si već prvu stranu koricama.",
+"dekart-strasti-duse": "Strasti duše. Tvoja je očigledno knjižara. Dekart bi to objasnio žlezdom, ja nemam komentar.",
+"emil-dirkem-elementarni-oblici-religijskog-zivota-totemisticki-sistem-u-australiji": "Dirkem i totemi. Tvoj totem je polica koja se ugiba. Temeljna knjiga, bez šale.",
+"emil-dirkem-o-podeli-drustvenog-rada": "O podeli rada. Predlog podele: ja čestitam, ti čitaš. Klasik, odlično.",
+"jasna-dragovic-soso-spasioci-nacije-intelektualna-opozicija-srbije-i-ozivljavanje-nacionalizma": "Spasioci nacije. Spojler: nisu je spasli. Ozbiljna i neprijatno tačna tema, dobar izbor.",
+"ronald-dvorkin-carstvo-prava": "Dvorkinov sudija Herkul rešava najteže slučajeve. Tebi treba Herkul da stigneš sve ovo. Jaka stvar.",
+"zoran-dindic-jugoslavija-kao-nedovrsena-drzava": "Đinđić o nedovršenoj državi. Nedovršeno ti je poznat pojam, zar ne. Bitna knjiga, svaka čast.",
+"mirca-elijade-mitovi-snovi-i-misterije": "Elijade, mitovi i snovi. Najveći mit: „ovo ću preko vikenda“. Lep izbor.",
+"norbert-elijas-proces-civilizacije-sociogeneticka-i-psihogeneticka-istrazivanja": "Proces civilizacije, uključujući istoriju upotrebe viljuške. Sad i ti imaš manire: prvo plati, pa lista. Genijalna knjiga.",
+"thomas-hylland-eriksen-etnicitet-i-nacionalizam": "Etnicitet i nacionalizam. Trezveno štivo za netrezvene teme. Dobra, jasna i korisna.",
+"julijus-evola-pobuna-protiv-modernog-sveta": "Evola, dakle čitaš i ono s čim se ozbiljan čovek spori. Olovku u ruke i kritički. Bez naivnosti.",
+"marcelo-foa-gospodari-medija": "Gospodari medija. Javi ako prepoznaš nekog sa posla. Zanimljiv izbor, čitaj budno.",
+"milton-fridman-kapitalizam-i-sloboda": "Fridman: kapitalizam i sloboda. Slobodno tržište ti je upravo zahvalilo. Klasik.",
+"milton-i-roz-fridman-sloboda-izbora-kako-je-naslov-naveden-u-radu": "Sloboda izbora. Izabrala si, i to baš knjigu s najsumnjivijom napomenom u zagradi. Proveri naslov u radu.",
+"erih-from-bekstvo-od-slobode": "Bekstvo od slobode. Tvoje bekstvo od obaveza vodi pravo u knjižaru. From bi imao šta da kaže. Odlična.",
+"fuko-reci-i-stvari-arheologija-humanistickih-nauka": "Fuko, Reči i stvari. Na kraju nestaje čovek, a na tvojoj polici mesto. Hrabar izbor.",
+"misel-fuko-nadzirati-i-kaznjavati-nastanak-zatvora": "Nadzirati i kažnjavati. Panoptikon bi ti pomogao da učiš po planu. Remek-delo, bravo.",
+"misel-fuko-radanje-biopolitike-predavanja-na-kolez-de-fransu-1978-1979": "Rađanje biopolitike. Naslov kaže biopolitika, pola knjige je neoliberalizam. Fuko te zeznuo, ali vredi.",
+"misel-fuko-treba-braniti-drustvo-predavanja-na-koledz-de-fransu": "Treba braniti društvo. A tvoj budžet ko da brani? Odlična predavanja.",
+"frensis-fukujama-gradenje-drzave": "Građenje države. Prvo sagradi policu, pa onda državu. Dobar izbor.",
+"frensis-fukujama-kraj-istorije-i-poslednji-covek": "Kraj istorije. Istorija se nije složila, a ti ipak kupi, da znaš s čim se svi prepiru. Bravo.",
+"entoni-gidens-posledice-modernosti": "Posledice modernosti. Jedna posledica je da knjige kupuješ brže nego što ih čitaš. Solidan Gidens.",
+"erik-gordi-kultura-vlasti-u-srbiji-nacionalizam-i-razaranje-alternativa": "Kultura vlasti u Srbiji. Terenski deo imaš svaki dan na poslu. Teorija je sad tu. Važna knjiga.",
+"antonio-gramsi-filozofija-istorije-i-politike-izbor-iz-dela-pisma-iz-zatvora": "Gramši je pisao iz zatvora. Ti imaš sobu, lampu i mačke, pa nemoj da kukaš. Sjajan izbor.",
+"antonio-gramsi-problemi-revolucije-intelektualci-i-revolucija": "Problemi revolucije. Prvi problem: ustati ranije i čitati. Bravo na kupovini.",
+"jirgen-habermas-javno-mnjenje-istrazivanje-u-oblasti-jedne-kategorije-gradanskog-drustva-original-strukturwandel-der-offentlichkeit": "Habermas i javnost po kafeima. Konačno teorijsko pokriće za kafu. Kapitalna knjiga, respekt.",
+"sebastijan-hafner-istorija-jednog-nemca": "Istorija jednog Nemca. Opet Nemci i tridesete, šokirana sam. Ali ovo je izvanredna knjiga.",
+"hajdeger-bitak-i-vreme": "Bitak i vreme. Bitak imaš, vremena nemaš. Kupovina hrabra, čitanje herojsko.",
+"hajdeger-putni-znakovi": "Putni znakovi. Znak pored puta: skreni ka fotelji i otvori je. Hajdeger, svaka čast na živcima.",
+"fridrih-fon-hajek-pravo-zakonodavstvo-i-sloboda": "Hajek, tri teme u naslovu i nijedna kratka. Ozbiljna knjiga za ozbiljnu čitateljku, navodno.",
+"samjuel-hantington-sukob-civilizacija": "Sukob civilizacija. Sukob između tebe i police tek sledi. Sporna, uticajna, mora da se zna.",
+"samjuel-hantington-treci-talas": "Treći talas. Demokratizacije, ne tvojih porudžbina, mada ni to nije daleko. Dobar izbor.",
+"dejvid-harvi-kratka-istorija-neoliberalizma": "Kratka istorija neoliberalizma. Kratka! Konačno si mislila na sebe. Odlična za ulazak u temu.",
+"hegel-fenomenologija-duha": "Fenomenologija duha. Kupila si je. To je lakši deo, i to za nekoliko redova veličine. Skidam kapu.",
+"hegel-filozofija-istorije": "Hegel, Filozofija istorije. Lukavstvo uma: mislila si da kupuješ, a um te uvukao u još posla. Bravo.",
+"hegel-istorija-filozofije-3-toma": "Tri toma Hegela. Tri. Ne pitam kad. Monumentalno, i u smislu težine za torbu.",
+"dejvid-held-demokratija-i-globalni-poredak": "Demokratija i globalni poredak. Poredak na tvojoj polici je takođe pod znakom pitanja. Dobra knjiga.",
+"adolf-hitler-majn-kampf-moja-borba-primarni-izvor": "Primarni izvor. Kupuje se da bi se razumeo i razobličio, i ni zbog čega drugog. Čitaj kritički, s olovkom u ruci.",
+"huserl-filozofija-kao-stroga-nauka": "Filozofija kao stroga nauka. Stroga kao ja kad kasniš po planu. Kratko i jako.",
+"huserl-ideja-fenomenologije": "Ideja fenomenologije. Nazad samim stvarima, recimo samoj knjizi, otvorenoj. Fin izbor.",
+"huserl-kartezijanske-meditacije": "Kartezijanske meditacije. Nije meditacija za opuštanje, da te upozorim. Ali bravo.",
+"ernst-jinger-radnik": "Jinger, Radnik. Kupila radnica koja radi i kad nema smenu. Teška i uznemirujuća knjiga, čitaj budno.",
+"slobodan-jovanovic-drzava-knj-1-i-2": "Slobodan Jovanović, Država. Dva toma domaće klasike. Profesori bi zaplakali od sreće. Ja samo aplaudiram.",
+"slobodan-jovanovic-iz-istorije-politickih-doktrina-platon-makiaveli-berk-marks": "Od Platona do Marksa u jednoj knjizi. Napokon prečica, i to elegantna. Odlična.",
+"imanuel-kant-metafizika-morala": "Metafizika morala. Moralna dužnost od ovog trenutka: pročitati. Ne kao sredstvo za ukras police.",
+"imanuel-kant-um-i-sloboda-spisi-iz-filozofije-istorije-prava-i-drzave-sadrzi-vecni-mir-filozofski-nacrt": "Večni mir. Traje dok ne shvatiš koliko te knjiga čeka. Prelep izbor.",
+"kant-kritika-moci-sudenja": "Kritika moći suđenja. Sudim da imaš ukusa. Kant bi se složio, ali bi tražio tri stotine strana obrazloženja.",
+"kant-kritika-praktickog-uma": "Praktički um: zvezdano nebo nad tobom, nepročitane knjige oko tebe. Vrhunski izbor.",
+"kant-prolegomena-za-svaku-buducu-metafiziku": "Prolegomena, Kant za one koje je Hjum probudio. Tebe bi mogla i kafa. Pametan ulaz u Kanta.",
+"ernst-kasirer-mit-o-drzavi": "Mit o državi. Kasirer o tome kako mitovi gutaju politiku. Izuzetno, i neprijatno aktuelno.",
+"manuel-kastels-moc-komunikacija-original-communication-power-oup-2009": "Moć komunikacija. Ti komuniciraš kratko, Kastels nikako. Kapitalna za medije, bravo.",
+"manuel-kastels-mreze-revolta-i-nade-drustveni-pokreti-u-doba-interneta": "Mreže revolta i nade. Ti si to gledala sa terena, sad imaš i teoriju. Lep izbor.",
+"manuel-kastels-sunovrat-kriza-liberalne-demokratije": "Sunovrat liberalne demokratije. Vedro štivo, baš za praznike. Kratko i oštro.",
+"carls-kegli-judzin-vitkof-svetska-politika-trend-i-transformacija": "Svetska politika, udžbenik za ceo svet. Teži od tvog rasporeda. Vrlo korisna stvar.",
+"hans-kelzen-cista-teorija-prava": "Čista teorija prava. Čista, netaknuta, takva će i ostati ako je ne otvoriš. Klasik.",
+"hans-kelzen-o-sustini-i-vrednosti-demokratije": "Kelzen o demokratiji. Kratko, jasno, moćno. Nemaš izgovor, a znam da ga tražiš.",
+"kjerkegor-bolest-na-smrt": "Bolest na smrt je očaj. Tvoj je blaži: nema mesta na polici. Duboka knjiga, bravo.",
+"kjerkegor-ili-ili-i-drugi-naslovi": "Ili–ili. Ili čitaš ili kupuješ. Kjerkegor kaže da ćeš se u oba slučaja kajati. Sjajno.",
+"kjerkegor-strah-i-drhtanje": "Strah i drhtanje. Poznato stanje pred ispit. Sad imaš i filozofsko ime za to.",
+"zak-koenen-iter-sociologija-elita": "Sociologija elita. Elitna kupovina, čitanje za sada narodno: nikako. Koristan pregled.",
+"radomir-konstantinovic-filosofija-palanke": "Filosofija palanke. Obavezna lektira za svakog ko misli da palanka živi negde drugde. Fenomenalno.",
+"luis-kozer-funkcije-drustvenog-sukoba": "Funkcije sukoba. Konačno dobra strana svađa u redakciji. Teorijski, naravno. Dobar izbor.",
+"ivan-krastev-ometena-demokratija-globalna-politika-protesta": "Ometena demokratija. I tvoje čitanje je ometeno, uglavnom telefonom. Krastev je uvek jasan.",
+"ivan-krastev-posle-evrope": "Posle Evrope. Posle ove knjige, pre sledeće: pročitaj nešto. Kratka i britka.",
+"mil-veber-hajek-poper-polanji-kritika-kolektivizma-liberalna-misao-o-socijalizmu-zbornik": "Kritika kolektivizma, pet imena na jednim koricama. Količinski popust na mislioce. Odlično.",
+"todor-kuljic-teorije-o-totalitarizmu": "Teorije o totalitarizmu. Fašisti, staljinisti, sve na jednom mestu. Baš si se počastila. Vrlo pregledna.",
+"kristofer-las-pobuna-elita-i-izdaja-demokratije": "Pobuna elita. Laš bi rekao da elite beže od naroda, ti od obaveza. Jaka, aktuelna knjiga.",
+"huan-linc-alfred-stepan-demokratska-tranzicija-i-konsolidacija": "Linc i Stepan: demokratija kao jedina igra u gradu. Tvoja jedina igra u gradu je knjižara. Obavezna za politikologe.",
+"sejmor-martin-lipset-politicki-covek-drustvena-osnova-politike": "Politički čovek. Političke žene ga upravo kupuju. Klasik političke sociologije, bravo.",
+"dzon-lok-dve-rasprave-o-vladi": "Dve rasprave o vladi. Lok brani svojinu, pa čuvaj ovu svoju. Temelj liberalizma, odlično.",
+"dzon-lok-dve-rasprave-o-vladi-knj-1": "Opet Lok. Prva knjiga posebno, za slučaj da ti cela nije bila dovoljna. Svojina se stiče radom, a opravdava čitanjem.",
+"radomir-d-lukic-teorija-drzave-i-prava": "Lukić, teorija države i prava. Domaći udžbenik koji ne oprašta preskakanje. Solidno.",
+"makijaveli-vladalac": "Vladalac. Bolje da te se plaše nego vole, ako ne može oboje. Ti si to već savladala sa rokovima. Besmrtno.",
+"predrag-j-markovic-beograd-izmedu-istoka-i-zapada-1948-1965": "Beograd između Istoka i Zapada. Ti između police i kreveta. Divna tema, odličan izbor.",
+"karl-marks-osamnaesti-brimer-luja-bonaparte": "Osamnaesti brimer: prvo tragedija, pa farsa. Kao tvoji planovi učenja. Briljantno napisano.",
+"marks-kapital-kritika-politicke-ekonomije-dela-tom-21-23": "Kapital. Tri toma. Kupila si kapital i time ostala bez njega. Istorijska kupovina.",
+"marks-prilog-kritici-politicke-ekonomije": "Prilog kritici političke ekonomije. Prilog tvom računu takođe. Predgovor je zlata vredan.",
+"marks-engels-nemacka-ideologija-i": "Nemačka ideologija. Autori su je ostavili glodarskoj kritici miševa. Ti imaš mačke, bezbedna je.",
+"dzon-stjuart-mil-potcinjenost-zena": "Potčinjenost žena, 1869, i još čitljiva kao komentar na danas. Sjajan, sjajan izbor.",
+"dzon-stjuart-mil-utilitarizam": "Bolje nezadovoljan Sokrat nego zadovoljna budala. Ti si nezadovoljna dok ne kupiš knjigu. Kratak klasik.",
+"branko-milanovic-globalna-nejednakost-novi-pristup-za-doba-globalizacije": "Globalna nejednakost i čuveni grafikon slona. Slon je i tvoj spisak. Odlična knjiga.",
+"jan-verner-miler-sta-je-populizam": "Šta je populizam? Tanka knjiga, debela korist. Pročitaš je za veče, nemoj da je čuvaš za penziju.",
+"olivera-milosavljevic-u-tradiciji-nacionalizma-ili-stereotipi-srpskih-intelektualaca-xx-veka-o-nama-i-drugima": "U tradiciji nacionalizma. Pola uglednih imena posle ovoga gledaćeš popreko. Hrabra i važna.",
+"ceslav-milos-zarobljeni-um": "Zarobljeni um. Tvoj je zarobljen knjižarama, ali to je dobrovoljno. Veličanstvena knjiga.",
+"rajt-mils-elita-vlasti": "Elita vlasti. Mils je imena imenovao, ti znaš ko su ovdašnji. Klasik koji grize.",
+"dzon-mirsajmer-tragedija-politike-velikih-sila": "Tragedija politike velikih sila. Tragedija malih polica tek sledi. Ofanzivni realizam, ofanzivna kupovina.",
+"dzon-mirsajmer-velika-zabluda-liberalni-snovi-i-medunarodna-realnost": "Velika zabluda. Jedna od velikih: „stići ću sve ovo do leta“. Provokativna, vredi.",
+"sarl-de-monteskje-o-duhu-zakona": "O duhu zakona. Podela vlasti: zakonodavna, izvršna i tvoja nad spiskom. Monument.",
+"sarl-de-monteskje-o-duhu-zakona-izbor": "Duh zakona, izbor. Neko je najzad izabrao umesto tebe. Mudro.",
+"serz-moskovisi-doba-gomila-1-2": "Doba gomila. Gomila ti je već tu, pored kreveta. Zanimljivo i pametno.",
+"fridrih-nice-s-one-strane-dobra-i-zla": "S one strane dobra i zla. I s one strane razumnog budžeta. Niče u punoj snazi.",
+"nice-genealogija-morala": "Genealogija morala. Odakle griža savesti zbog nepročitanog? Ovde piše. Izvanredno.",
+"nice-ljudsko-suvise-ljudsko": "Ljudsko, suviše ljudsko: kupiti knjigu pre nego što pročitaš prethodnu. Lep izbor.",
+"marta-nusbaum-feministicka-kritika-liberalizma-esej-nije-knjiga": "Nije knjiga nego esej, a ipak si uspela da ga kupiš. Talenat bez premca. Dobar tekst.",
+"klaus-ofe-evropa-u-zamci": "Evropa u zamci. Ti u zamci „samo još jedna knjiga“. Trezveno i jasno.",
+"klaus-ofe-modernost-i-drzava": "Modernost i država. Moderna žena, stara navika: kupuj, slaži, obećavaj. Dobar Ofe.",
+"slavisa-orlovic-nadziranje-demokratije": "Nadziranje demokratije. A ko nadzire tvoje kupovine? Očigledno niko. Korisna knjiga.",
+"slavisa-orlovic-politicka-sociologija": "Politička sociologija. Fakultet bi bio ponosan. Ispit bi bio još ponosniji da je i pročitaš.",
+"slavisa-orlovic-politicke-partije-i-moc": "Partije i moć. Moć imaš: upravo si precrtala stavku. Dobar izbor.",
+"hose-ortega-i-gaset-pobuna-masa": "Pobuna masa. Masa knjiga se uskoro buni. Ortega piše kao da gleda komentare na portalima.",
+"robert-pakston-anatomija-fasizma": "Anatomija fašizma. Fašizam, seciran. Vidim da ti tema nije dosadila ni posle cele police. Najbolja u svom poslu.",
+"pantic-pavlovic-javno-mnenje-koncept-i-komparativna-istrazivanja": "Javno mnenje, istraživanja. Ispitanica 1 od 1 smatra da joj treba još knjiga. Solidno štivo.",
+"miroslav-pecujlic-globalizacija-dva-lica-sveta": "Globalizacija, dva lica. Tvoja dva lica: kupac i čitalac. Samo jedan redovno dolazi na posao. Lep izbor.",
+"platon-zakoni": "Platonovi Zakoni, poslednje i najduže delo. Kad nisi birala najlakše, nisi ni malo. Poštovanje.",
+"karl-poper-logika-naucnog-otkrica": "Logika naučnog otkrića. Jedan crni labud obara teoriju, jedna pročitana knjiga obara moju sumnju. Čekam je.",
+"karl-poper-otvoreno-drustvo-i-njegovi-neprijatelji-i-ii-tom-i-car-platona": "Otvoreno društvo. Platon dobija po prstima, ti dobijaš aplauz. Velika knjiga.",
+"nebojsa-popov-prir-srpska-strana-rata-trauma-i-katarza-u-istorijskom-pamcenju-i-ii": "Srpska strana rata. Teška, potrebna i neudobna. Bez zezanja ovog puta: dobro je što si je uzela.",
+"zbornik-tekstovi-rotbarda-i-ouksota-poredak-i-sloboda-razgovori-libertarijanaca-i-konzervativaca": "Libertarijanci i konzervativci razgovaraju. Bez vikanja, kažu. Naučna fantastika među politikologijom. Zanimljivo.",
+"dejana-prnjat-komunikacije-udzbenik-deo-3-1-politicka-propaganda-3-2-politicki-marketing": "Udžbenik iz komunikacija, propaganda i marketing. Sad ćeš znati kako su ti prodali sve ovo. Praktično.",
+"miroljub-radojkovic-branimir-stojkovic-aleksandar-vranjes-medunarodno-komuniciranje-u-informacionom-drustvu": "Međunarodno komuniciranje. Tri autora, jedna čitateljka, nula izgovora. Korisno za struku.",
+"milan-ristovic-mussolini-ante-portas-italijanski-fasizam-i-jugoslovensko-susedstvo-1919-1925": "Mussolini ante portas. Pred vratima i kurir sa paketom. Fašizam, pa da ne bude samo nemački. Raznovrsnost!",
+"dzon-rols-prava-naroda": "Prava naroda. Pravo naroda na mir, tvoje pravo na još jednu policu. Dobar Rols.",
+"dzon-rols-teorija-pravde": "Teorija pravde. Iza vela neznanja ne znaš koliko knjiga već imaš. Deluje da si tamo. Kapitalno delo.",
+"ruso-drustveni-ugovor": "Društveni ugovor. Čovek se rađa slobodan, a svuda je u dugovima knjižari. Klasik.",
+"renata-salecl-tiranija-izbora": "Tiranija izbora. Izabrala si knjigu o mukama biranja, i to brzo. Sumnjivo, ali bravo.",
+"dovani-sartori-demokratija-sta-je-to": "Demokratija, šta je to? Konačno da neko kaže. Jasna i bez prenemaganja, kao ti.",
+"sartr-bice-i-nistavilo-2-toma": "Biće i ništavilo, dva toma. Biće na polici, ništavilo u novčaniku. Veličanstveno.",
+"sartr-egzistencijalizam-i-marksizam": "Egzistencijalizam i marksizam. Osuđena si na slobodu, a biraš da kupuješ. Dobar izbor.",
+"piter-singer-prakticna-etika": "Praktična etika. Etično bi bilo pročitati je. Praktično, videćemo. Singer te neće maziti.",
+"zoran-slavujevic-izborne-kampanje-pohod-na-birace": "Izborne kampanje. Ti ih gledaš iz redakcije, sad imaš i priručnik za ono iza kulisa. Stručno i korisno.",
+"zoran-slavujevic-politicki-marketing": "Politički marketing. Knjiga se sama reklamirala, ti si pala. Profesionalna deformacija, odobravam.",
+"kvin-slobodijan-globalisti-kraj-doba-carstva-i-radanje-neoliberalizma": "Globalisti. Neoliberalizam ima rodoslov, a ti imaš naviku. Obe stvari vredi ispitati. Sjajna knjiga.",
+"adam-smit-istrazivanje-prirode-i-uzroka-bogatstva-naroda": "Bogatstvo naroda. Nevidljiva ruka je upravo posegnula u tvoj džep. Temelj svega, bravo.",
+"dusan-spasojevic-antipolitika": "Antipolitika. Ti si sve samo ne to, pa čitaj o drugima. Aktuelno i domaće.",
+"baruh-de-spinoza-politicki-traktat": "Politički traktat. Spinoza je brusio sočiva, ti brusi pažnju. Lep, redak izbor.",
+"spinoza-etika-geometrijskim-redom-izlozena": "Etika geometrijskim redom. Teoreme, dokazi, korolari. Ti si mislila da si upisala politikologiju. Genijalno.",
+"vojislav-stanovcic-politicke-ideje-i-ideologije": "Političke ideje i ideologije. Sve na jednom mestu, da ne kupuješ još deset. Kupićeš, naravno.",
+"dubravka-stojanovic-ulje-na-vodi-ogledi-iz-istorije-sadasnjosti-srbije": "Ulje na vodi. Stojanović piše jasno, pa otpada izgovor da je teško. Odličan izbor.",
+"karl-smit-nomos-zemlje": "Nomos zemlje. Podela prostora na planeti, dok ti deliš prostor na polici s mačkama. Teško, ali moćno.",
+"karl-smit-norma-i-odluka-karl-smit-i-njegovi-kriticari": "Šmit i kritičari. Dobro je što su kritičari u paketu, trebaće ti. Pametna kupovina.",
+"sopenhauer-svet-kao-volja-i-predstava-i": "Svet je moja predstava, kaže Šopenhauer. Predstava da ćeš ovo brzo pročitati takođe. Veliko delo.",
+"jirg-stajner-osnovi-deliberativne-demokratije": "Deliberativna demokratija. Deliberiraj kratko i otvori knjigu. Fin, jasan uvod.",
+"leo-straus-prirodno-pravo-i-istorija": "Prirodno pravo i istorija. Prirodno pravo svakog čoveka: imati nepročitane knjige. Štraus se ne slaže. Ozbiljna stvar.",
+"hagen-sulce-drzava-i-nacija-u-evropskoj-istoriji": "Država i nacija u Evropi. Pregledno i pametno, taman za tebe koja voliš bez praznog hoda.",
+"jozef-sumpeter-kapitalizam-socijalizam-i-demokratija": "Šumpeter: kreativna destrukcija. Tvoja destrukcija budžeta je vrlo kreativna. Klasik.",
+"jael-tamir-liberalni-nacionalizam": "Liberalni nacionalizam. Zvuči kao „kratko predavanje“. Izazovna teza, raspravljaj se s njom.",
+"aleksis-de-tokvil-o-demokratiji-u-americi": "Tokvil o Americi. Francuz otputovao i sve primetio, ti si samo naručila. Remek-delo.",
+"aleksis-de-tokvil-stari-rezim-i-revolucija": "Stari režim i revolucija. Tvoj stari režim: kupi pa čitaj kad stigneš. Vreme je za revoluciju. Sjajna.",
+"mark-tompson-proizvodnja-rata-mediji-u-srbiji-hrvatskoj-i-bosni-i-hercegovini": "Proizvodnja rata. Kako mediji mogu da naprave pakao. Za tvoj posao obavezna, i nema šale s tim.",
+"tukidid-peloponeski-rat": "Peloponeski rat. Jaki čine šta mogu, a ti kupuješ šta hoćeš. Prvi i dalje među najboljima.",
+"maks-veber-politicki-spisi": "Veberovi politički spisi. Veber, strast i mera. Ti imaš strast, meru tražimo. Odlično.",
+"maks-veber-politika-kao-poziv-u-zborniku-duhovni-rad-kao-poziv": "Politika kao poziv: lagano bušenje tvrdih dasaka. Kao tvoje čitanje Hegela. Kratko i briljantno.",
+"maks-veber-privreda-i-drustvo-1-2": "Privreda i društvo, dva toma. Gvozdeni kavez od knjiga polako se zatvara. Monumentalno.",
+"maks-veber-sabrani-spisi-o-sociologiji-religije": "Sociologija religije. Tvoja religija je očigledno spisak za kupovinu. Veber, dakle bez greške.",
+"aleksandar-vent-drustvena-teorija-medunarodne-politike": "Anarhija je ono što države od nje naprave. Polica je ono što ti od nje napraviš, a pravi se haos. Vrlo dobra.",
+"vitgenstajn-filozofska-istrazivanja": "Filozofska istraživanja. Jezičke igre. Tvoja omiljena: „samo da pogledam u knjižari“. Fantastičan izbor.",
+"kenet-volc-teorija-medunarodne-politike": "Volc, teorija međunarodne politike. Struktura objašnjava sve, osim tvojih kupovina. Obavezan neorealizam.",
+"majkl-volcer-podrucja-pravde-odbrana-pluralizma-i-jednakosti-sfere-pravde": "Sfere pravde. U sferi knjiga ti si izrazito povlašćena. Lepa, pametna teorija.",
+"radina-vucetic-monopol-na-istinu-partija-kultura-i-cenzura-u-srbiji-sezdesetih-i-sedamdesetih-godina-xx-veka": "Monopol na istinu. Cenzura šezdesetih i sedamdesetih, da uporediš sa danas. Vučetić uvek isporuči.",
+"veljko-vujacic-nacionalizam-mit-i-drzava-u-rusiji-i-srbiji-pretece-raspada-sovjetskog-saveza-i-jugoslavije": "Nacionalizam u Rusiji i Srbiji. Dve države, jedna tema, nula opuštanja. Ozbiljna i odlična knjiga, svaka čast."
+};
 </script>
 <script>
 (function () {
@@ -962,6 +1199,31 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
   polica.forEach(function (b) { b.k = norm(b.a + ' ' + b.n); });
   spisak.forEach(function (b) { b.k = norm(b.a + ' ' + b.n); });
 
+  // ---------- pokloni: id knjige -> od koga ----------
+  var KEY3 = 'biblioteka:pokloni:v1';
+  var pokloni = {};
+  try {
+    var sp = JSON.parse(localStorage.getItem(KEY3) || '{}');
+    if (sp && typeof sp === 'object') Object.keys(sp).forEach(function (id) { if (typeof sp[id] === 'string') pokloni[id] = sp[id]; });
+  } catch (e) {}
+  function odKoga(id) { return Object.prototype.hasOwnProperty.call(pokloni, id) ? pokloni[id] : ''; }
+  function postaviPoklon(id, ime) {
+    ime = String(ime || '').trim();
+    if (ime) pokloni[id] = ime; else delete pokloni[id];
+    try { localStorage.setItem(KEY3, JSON.stringify(pokloni)); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('.knjiga'), function (d) {
+      if (d.getAttribute('data-id') === id) oznaciPoklon(d, id);
+    });
+  }
+  function oznaciPoklon(dugme, id) {
+    var z = dugme.querySelector('.poklon'), ime = odKoga(id);
+    if (z) z.remove();
+    var opis = dugme.getAttribute('data-opis') + (ime ? ' (poklon od: ' + ime + ')' : '');
+    dugme.title = opis;
+    dugme.setAttribute('aria-label', opis);
+    if (ime) { z = el('i', 'poklon', '\u2766'); z.setAttribute('aria-hidden', 'true'); dugme.appendChild(z); }
+  }
+
   // ---------- knjige koje je dopisala ručno (van spiska) ----------
   var KEY2 = 'biblioteka:dodate:v1';
   var rezervaD = null;
@@ -1023,14 +1285,14 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
     dugme.style.setProperty('--w', sirina + 'px');
     dugme.style.setProperty('--bg', boja[0]);
     dugme.style.setProperty('--fg', boja[1]);
-    dugme.title = (b.a ? b.a + ': ' : '') + b.n;
-    dugme.setAttribute('aria-label', dugme.title);
+    dugme.setAttribute('data-opis', (b.a ? b.a + ': ' : '') + b.n);
 
     var t = el('span', 't');
     var n = el('span', 'n' + (b.n.length > 34 ? ' sitno' : b.n.length > 24 ? ' sit' : ''), b.n);
     t.appendChild(n);
     if (b.a) t.appendChild(el('span', 'a', b.a));
     dugme.appendChild(t);
+    oznaciPoklon(dugme, b.id);
     if (b.nova) dugme.appendChild(el('i', 'traka'));
     dugme.addEventListener('click', function () { otvoriKarticu(b); });
     slot.appendChild(dugme);
@@ -1199,10 +1461,7 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
     sacuvaj();
     var gotovo = function () {
       osvezi();
-      toast('„' + b.n + '“ je na polici: ' + zanrNaziv[b.z], [
-        { t: 'Pogledaj', f: function () { idiNa(b); } },
-        { t: 'Poništi', f: function () { vrati(id, true); } }
-      ]);
+      cestitaj(b);
     };
     if (red) {
       red.classList.add('kupljeno');
@@ -1217,11 +1476,120 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
     var i = kupljeno.indexOf(id);
     if (i < 0) return;
     kupljeno.splice(i, 1);
+    postaviPoklon(id, '');
     sacuvaj();
     osvezi();
     if (!tiho) toast('Vraćeno na spisak za kupovinu.');
     else toast('Vraćeno na spisak.');
   }
+
+  // ---------- čestitka i konfete ----------
+  var cKnjiga = null, konfeteAnim = null, konfeteCanvas = null;
+  function cestitaj(b) {
+    cKnjiga = b;
+    $('toast').hidden = true;
+    zatvoriKarticu();
+    $('c-autor').textContent = b.a || '';
+    $('c-naslov').textContent = b.n;
+    $('c-poklon').value = odKoga(b.id);
+    porukaCestitke();
+    $('c-polica').textContent = 'Od sada na polici: ' + zanrNaziv[b.z];
+    $('cestitka-zavesa').hidden = false;
+    $('c-zatvori').focus();
+    konfete();
+  }
+  function porukaCestitke() {
+    if (!cKnjiga) return;
+    var ime = odKoga(cKnjiga.id);
+    $('c-poruka').textContent = ime
+      ? 'Poklon od: ' + ime + '. Neko te očigledno dobro poznaje, ili se uplašio spiska. Nisi dala ni dinar, pa nemaš izgovor da je ne pročitaš.'
+      : window.PORUKE[cKnjiga.id] || 'Kupila si još jednu. Bravo. Sad je i pročitaj.';
+  }
+  $('c-poklon').addEventListener('input', function () { if (cKnjiga) { postaviPoklon(cKnjiga.id, this.value); porukaCestitke(); } });
+  function zatvoriCestitku() { $('cestitka-zavesa').hidden = true; cKnjiga = null; stopKonfete(); }
+  function stopKonfete() {
+    if (konfeteAnim) cancelAnimationFrame(konfeteAnim);
+    konfeteAnim = null;
+    if (konfeteCanvas) konfeteCanvas.remove();
+    konfeteCanvas = null;
+  }
+  // listovi, male knjige, obeleživači, kartice iz kartoteke, slova i zlatni ukrasi
+  function konfete() {
+    stopKonfete();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c = document.createElement('canvas');
+    c.id = 'konfete';
+    c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    konfeteCanvas = c;
+    var g = c.getContext('2d');
+    var W = window.innerWidth, H = window.innerHeight, r = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = W * r; c.height = H * r;
+    g.scale(r, r);
+    var vrste = ['list', 'list', 'list', 'list', 'knjiga', 'knjiga', 'traka', 'kartica', 'slovo', 'slovo', 'ukras'];
+    var korice = ['#7d2f22', '#244030', '#1f2d4a', '#6a4120', '#4a1c2a'];
+    var slova = 'ABCDEKMRSŽЂЖЉЋ&§¶';
+    function bira(a) { return a[Math.floor(Math.random() * a.length)]; }
+    var n = Math.round(Math.min(190, Math.max(80, W * H / 7500)));
+    var d = [];
+    for (var i = 0; i < n; i++) {
+      d.push({
+        t: bira(vrste), x: Math.random() * W, y: -30 - Math.random() * H * 1.1,
+        v: 110 + Math.random() * 130, s: .75 + Math.random() * .7,
+        a: Math.random() * 6.28, va: (Math.random() - .5) * 2.2,
+        f: Math.random() * 6.28, vf: 1.5 + Math.random() * 3,
+        boja: bira(korice), slovo: bira(slova), ukras: bira(['\u2766', '\u2726', '\u2767'])
+      });
+    }
+    function crtaj(p) {
+      var i;
+      if (p.t === 'list') {
+        g.fillStyle = '#efe2bd'; g.fillRect(-9, -12, 18, 24);
+        g.fillStyle = 'rgba(70,45,20,.5)';
+        for (i = 0; i < 5; i++) g.fillRect(-6, -8 + i * 4, i === 4 ? 7 : 12, 1);
+      } else if (p.t === 'knjiga') {
+        g.fillStyle = p.boja; g.fillRect(-7, -15, 14, 30);
+        g.fillStyle = '#d2ab5a'; g.fillRect(-7, -11, 14, 2); g.fillRect(-7, 9, 14, 2); g.fillRect(-4, -3, 8, 1.5);
+      } else if (p.t === 'traka') {
+        g.fillStyle = '#a3202b';
+        g.beginPath(); g.moveTo(-4, -18); g.lineTo(4, -18); g.lineTo(4, 18); g.lineTo(0, 12); g.lineTo(-4, 18); g.closePath(); g.fill();
+      } else if (p.t === 'kartica') {
+        g.fillStyle = '#f3ead0'; g.fillRect(-14, -9, 28, 18);
+        g.fillStyle = '#aa2d23'; g.fillRect(-14, -4, 28, 1);
+        g.fillStyle = 'rgba(70,110,160,.55)'; g.fillRect(-14, 1, 28, 1); g.fillRect(-14, 5, 28, 1);
+      } else {
+        g.fillStyle = p.t === 'slovo' ? '#efce7c' : '#c9a24d';
+        g.font = (p.t === 'slovo' ? '600 24px Cinzel, Georgia, serif' : '22px Georgia, serif');
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(p.t === 'slovo' ? p.slovo : p.ukras, 0, 0);
+      }
+    }
+    var start = null, pre = null;
+    function korak(sad) {
+      if (start === null) { start = sad; pre = sad; }
+      var t = (sad - start) / 1000, dt = Math.min(.05, (sad - pre) / 1000);
+      pre = sad;
+      g.clearRect(0, 0, W, H);
+      g.globalAlpha = t < 5 ? 1 : Math.max(0, 6.5 - t) / 1.5;
+      d.forEach(function (p) {
+        p.y += p.v * dt * 1.35; p.a += p.va * dt; p.f += p.vf * dt;
+        if (p.y < -40 || p.y > H + 40) return;
+        g.save();
+        g.translate(p.x + Math.sin(p.f * .7) * 26, p.y);
+        g.rotate(p.a * .5);
+        g.scale(p.s * (p.t === 'slovo' || p.t === 'ukras' ? 1 : .25 + .75 * Math.abs(Math.cos(p.f))), p.s);
+        crtaj(p);
+        g.restore();
+      });
+      if (t < 6.5) konfeteAnim = requestAnimationFrame(korak);
+      else stopKonfete();
+    }
+    konfeteAnim = requestAnimationFrame(korak);
+  }
+  $('c-zatvori').addEventListener('click', zatvoriCestitku);
+  $('c-pogledaj').addEventListener('click', function () { var b = cKnjiga; zatvoriCestitku(); if (b) idiNa(b); });
+  $('c-ponisti').addEventListener('click', function () { var b = cKnjiga; zatvoriCestitku(); if (b) vrati(b.id, true); });
+  $('cestitka-zavesa').addEventListener('click', function (e) { if (e.target === $('cestitka-zavesa')) zatvoriCestitku(); });
 
   // ---------- kartica ----------
   var otvorena = null;
@@ -1258,9 +1626,12 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
       st.textContent = 'Na polici.';
       st.className = 'k-status';
     }
+    $('kartica-poklon').value = odKoga(b.id);
+    $('kartica-poklon-red').hidden = !!(b.nova && !b.dodata && !jeKupljeno(b.id));
     $('zavesa').hidden = false;
     $('kartica-zatvori').focus();
   }
+  $('kartica-poklon').addEventListener('input', function () { if (otvorena) postaviPoklon(otvorena.id, this.value); });
   function zatvoriKarticu() { $('zavesa').hidden = true; otvorena = null; }
 
   // ---------- skok na knjigu ----------
@@ -1307,7 +1678,7 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
     rez.textContent = '';
     if (!q) { rez.hidden = true; return; }
     var reci = q.split(' ');
-    var pogodi = function (b) { return reci.every(function (r) { return b.k.indexOf(r) >= 0; }); };
+    var pogodi = function (b) { var k = b.k + ' ' + norm(odKoga(b.id)); return reci.every(function (r) { return k.indexOf(r) >= 0; }); };
     var nadjeno = [];
     polica.concat(dodate).forEach(function (b) { if (pogodi(b)) nadjeno.push({ b: b, oz: 'na polici · ' + zanrNaziv[b.z], kup: false }); });
     spisak.forEach(function (b) {
@@ -1323,7 +1694,7 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
       s.type = 'button';
       s.appendChild(el('span', 'r-autor', r.b.a || ' '));
       s.appendChild(el('span', 'r-naslov', r.b.n));
-      s.appendChild(el('span', 'r-oznaka' + (r.kup ? ' kupovina' : ''), r.oz));
+      s.appendChild(el('span', 'r-oznaka' + (r.kup ? ' kupovina' : ''), r.oz + (odKoga(r.b.id) ? ' · poklon od: ' + odKoga(r.b.id) : '')));
       s.addEventListener('click', function () { rez.hidden = true; idiNa(r.b); });
       rez.appendChild(s);
     });
@@ -1336,6 +1707,7 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      if (!$('cestitka-zavesa').hidden) zatvoriCestitku();
       if (!$('zavesa').hidden) zatvoriKarticu();
       if (!$('dodaj-zavesa').hidden) zatvoriDodaj();
       rez.hidden = true;
@@ -1357,7 +1729,7 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
 
   // ---------- rezervna kopija ----------
   $('izvoz').addEventListener('click', function () {
-    var blob = new Blob([JSON.stringify({ verzija: 2, kupljeno: kupljeno, dodate: jednostavneDodate() }, null, 1)], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify({ verzija: 3, kupljeno: kupljeno, dodate: jednostavneDodate(), pokloni: pokloni }, null, 1)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'biblioteka-rezerva.json';
@@ -1384,6 +1756,8 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
           var ima = dodate.some(function (d) { return d.id === b.id || d.k === b.k; });
           if (!ima) { dodate.push(b); dodatoK++; }
         });
+        var pk = (!Array.isArray(o) && o.pokloni) || {};
+        Object.keys(pk).forEach(function (id) { if (typeof pk[id] === 'string' && !odKoga(id)) postaviPoklon(id, pk[id]); });
         sacuvaj();
         sacuvajDodate();
         osvezi();
@@ -1441,6 +1815,7 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
 
     $('dodaj-autor').value = '';
     $('dodaj-naslov').value = '';
+    $('dodaj-poklon').value = '';
     sel.value = poslednjiZanr ? String(poslednjiZanr) : '';
     zanrDirnut = false;
     $('dodaj-greska').hidden = true;
@@ -1480,17 +1855,20 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
     if (!n) { greska('Upiši naslov.', 'dodaj-naslov'); return; }
     if (!z) { greska('Izaberi žanr.', 'dodaj-zanr'); return; }
     var k = norm(a + ' ' + n);
+    var poklon = ocisti($('dodaj-poklon').value);
 
     // ako je to knjiga sa spiska za kupovinu, samo se označi kao kupljena
     var saSpiska = spisak.filter(function (b) { return b.k === k; })[0];
     if (saSpiska && !jeKupljeno(saSpiska.id)) {
       zatvoriDodaj();
+      if (poklon) postaviPoklon(saSpiska.id, poklon);
       kupila(saSpiska.id, null);
       return;
     }
     var postoji = sveKnjige().filter(function (b) { return b.k === k; })[0];
     if (postoji) {
       zatvoriDodaj();
+      if (poklon) postaviPoklon(postoji.id, poklon);
       toast('Ta knjiga je već na polici: ' + zanrNaziv[postoji.z], [
         { t: 'Pogledaj', f: function () { idiNa(postoji); } }
       ]);
@@ -1499,6 +1877,7 @@ window.BIBLIOTEKA = {"zanrovi":[[1,"Naučna fantastika, fantastika i distopija"]
     var b = napraviDodatu({ id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), a: a, n: n, z: z });
     dodate.push(b);
     sacuvajDodate();
+    if (poklon) postaviPoklon(b.id, poklon);
     poslednjiZanr = z;
     zatvoriDodaj();
     osvezi();
